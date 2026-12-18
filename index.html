@@ -741,7 +741,7 @@ function recognize(onPart){
     };
     r.onerror=ev=>{err=ev.error||'error'};
     r.onend=()=>{if(done)return;done=true;clearTimeout(r._t);clearTimeout(quiet);ui.rec=null;const got=latest?[latest,...alts]:[];
-      if(err&&err!='no-speech'&&err!='aborted'&&!got.length)rej(err);else res(got)};
+      if(err&&err!='no-speech'&&!got.length)rej(err);else res(got)};
     try{speechSynthesis.cancel()}catch(e){}
     // piccola pausa: evita che il microfono senta la fine della voce di Micio
     setTimeout(()=>{try{r.start()}catch(e){done=true;return rej('start')}
@@ -988,7 +988,9 @@ function check(){
 const MICERR={
   'not-allowed':'Il microfono è bloccato. Su iPhone: Impostazioni › App › Safari › Microfono › Consenti. Poi riprova.',
   'service-not-allowed':'Il riconoscimento vocale non è attivo. Su iPhone attiva Siri o Dettatura (Impostazioni › Generali › Tastiera › Abilita Dettatura). Se usi l\'app dalla schermata Home, prova ad aprirla in Safari.',
-  'audio-capture':'Non trovo il microfono. Controlla che nessun\'altra app lo stia usando.',
+  'audio-capture':'Il microfono è occupato. Chiudi chiamate o altre app che lo usano, poi tocca di nuovo.',
+  'aborted':'Il microfono si è interrotto. Tocca di nuovo e parla subito dopo.',
+  'start':'Il microfono non è partito. Aspetta un secondo e tocca di nuovo.',
   'network':'Per capire la voce serve la connessione a internet.',
   'unsupported':'Questo browser non sa riconoscere la voce. Su iPhone usa Safari.'};
 async function doSay(e){
@@ -998,9 +1000,11 @@ async function doSay(e){
   let got;
   const spans=document.querySelectorAll('#tgt span');
   const onPart=t=>{if(!t)return false;heard.textContent='"'+t+'"';const r=scoreSay(e,[t]);r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':''});return r.score>=1||(r.pass&&r.okw[r.okw.length-1])};
-  try{got=await recognize(onPart)}catch(err){if(cur&&cur.q[cur.i]===e){mic.classList.remove('rec');
+  // su iPhone il primo avvio a volte fallisce subito dopo la voce di Micio: si riprova una volta da soli
+  const tryRec=async()=>{try{return await recognize(onPart)}catch(er){if(['aborted','audio-capture','start','error'].includes(er)){await new Promise(z=>setTimeout(z,700));if(!cur||cur.q[cur.i]!==e||ui.locked)throw 'gone';return await recognize(onPart)}throw er}};
+  try{got=await tryRec()}catch(err){if(err!='gone'&&cur&&cur.q[cur.i]===e){mic.classList.remove('rec');
     if(!navigator.onLine||err=='network'){offlineSay();return}
-    heard.textContent=MICERR[err]||('Il microfono non ha funzionato ('+err+'). Riprova o salta.')}return}
+    heard.textContent=MICERR[err]||('Il microfono non è partito (codice: '+err+'). Tocca di nuovo il microfono, oppure "Non posso parlare adesso".')}return}
   if(!cur||cur.q[cur.i]!==e||ui.locked)return;
   mic.classList.remove('rec');mic.setAttribute('aria-label','Tocca e parla');
   if(!got.length&&!navigator.onLine){offlineSay();return}
@@ -1177,7 +1181,7 @@ imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)
 
 /* ---------- aggiornamenti automatici ---------- */
 // quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
-const APP_VER='v13';let pendingReload=false;
+const APP_VER='v14';let pendingReload=false;
 function checkUpdate(){
   if(!navigator.onLine)return;
   fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
