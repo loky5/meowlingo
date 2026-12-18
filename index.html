@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 svg{display:block}
 #app{max-width:620px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
 #top{display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-left,0px)) 10px max(16px,env(safe-area-inset-right,0px));padding-top:max(10px,env(safe-area-inset-top,0px));background:var(--band);color:#fff;position:sticky;top:0;z-index:5}
-.chip{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.14);min-height:36px}
+.chip{white-space:nowrap;display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.14);min-height:36px}
 .chip svg{width:20px;height:20px}
 .sp{flex:1}
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
@@ -74,7 +74,15 @@ svg{display:block}
 .uhead h2{font-size:22px}.uhead p{margin:2px 0 0;font-size:15px;opacity:.92}
 .uhead .n{font-size:14px;font-weight:800;opacity:.85}
 .uhead .crown{margin-left:auto;flex:none;font-weight:800;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 10px;font-size:14px}
-.path{display:flex;flex-direction:column;align-items:center;padding:14px 0 4px;gap:6px}
+.path{position:relative;display:flex;flex-direction:column;align-items:center;padding:14px 0 4px;gap:6px}
+.pcat{position:absolute;width:min(92px,24vw);pointer-events:none}
+.pcat svg{width:100%;height:auto;animation:bob 3s ease-in-out infinite}
+.pcat.l{left:max(4px,calc(50% - 178px));top:64px}.pcat.r{right:max(4px,calc(50% - 178px));top:236px}
+.pcat .miao{position:absolute;top:-6px;right:-8px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:1px 8px;font:600 13px Fredoka,sans-serif;color:var(--vio2)}
+.pcat.r .miao{right:auto;left:-8px}
+.paws{display:flex;justify-content:center;gap:18px;margin:10px 0 -8px;opacity:.35}
+.paws svg{width:18px;height:18px;color:var(--vio2)}
+.paws svg:nth-child(odd){transform:translateY(6px) rotate(-12deg)}.paws svg:nth-child(even){transform:rotate(12deg)}
 .node{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px}
 .node button{width:70px;height:66px;border-radius:50%;display:grid;place-items:center;color:#fff;transition:transform .12s}
 .node button:active{transform:scale(.94)}
@@ -491,11 +499,12 @@ const STICKERS=[
 ['Cuore d\'oro','ginger','#ffd9d9',['happy','heart']],['Compleanno','black','#d9f2ff',['party']],['Turno di notte','grey','#d6d9ff',['nurse']],
 ['Pesce fresco','calico','#d9fff6',['happy','fish']],['Fiocco blu','white','#d8ecff',['bowblue']],['In vacanza','tabby','#fff3c9',['shades','flower']],
 ['Coccole','cream','#ffe0ee',['happy','heart']],['Musica','ginger','#e8ddff',['phones']],['Stellina','black','#e6ddff',['happy','stars']]];
-function sticker(n,cls){
-  const [name,fk,bg,acc]=STICKERS[n%STICKERS.length],[f,d,eye]=FUR[fk],has=a=>acc.includes(a),light=fk=='white'||fk=='cream'||fk=='calico';
+// disegno del gattino (senza sfondo); body:false = solo la testa
+function kitten(fk,acc,body){
+  const [f,d,eye]=FUR[fk],has=a=>acc.includes(a),light=fk=='white'||fk=='cream'||fk=='calico';
   const ink=light?'#7a5a66':'#f2c6d4';
-  let g='<circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="43" fill="'+bg+'"/>';
-  g+='<ellipse cx="50" cy="82" rx="22" ry="13" fill="'+f+'"/>';
+  let g='';
+  if(body!==false)g+='<ellipse cx="50" cy="82" rx="22" ry="13" fill="'+f+'"/>';
   g+='<path d="M27 40 30 13 47 28z" fill="'+f+'"/><path d="M73 40 70 13 53 28z" fill="'+f+'"/><path d="M31 34 32 20 41 28z" fill="#f4a7bf"/><path d="M69 34 68 20 59 28z" fill="#f4a7bf"/>';
   g+='<circle cx="50" cy="47" r="23" fill="'+f+'"/>';
   if(fk=='tabby')g+='<path d="M44 26l2 7M50 24.5v8M56 26l-2 7M28 47h6M66 47h6" stroke="'+d+'" stroke-width="2.6" stroke-linecap="round"/>';
@@ -520,7 +529,35 @@ function sticker(n,cls){
   if(has('fish'))g+='<g transform="translate(48 83)"><ellipse rx="10" ry="5" fill="#7fb6ff"/><path d="M8 0l7-6v12z" fill="#7fb6ff"/><circle cx="-5" cy="-1" r="1.3" fill="#123"/></g>';
   if(has('yarn'))g+='<circle cx="70" cy="80" r="8" fill="#c084fc"/><path d="M63 77q7 4 14-1M64 83q7 3 13-2M68 72q3 8 0 16" stroke="#9b55e6" stroke-width="1.4" fill="none"/><path d="M62 82q-6 4-12 1" stroke="#c084fc" stroke-width="1.5" fill="none"/>';
   if(has('stars'))g+=[[76,24,1],[22,30,.7],[78,62,.6]].map(([x,y,k])=>'<path transform="translate('+x+' '+y+') scale('+k+')" d="M0-7l2 5 5 .5-4 3.5 1.2 5L0 4.4-4.2 7l1.2-5-4-3.5 5-.5z" fill="#ffcd3c"/>').join('');
-  return '<svg class="'+(cls||'')+'" viewBox="0 0 100 100" role="img" aria-label="'+esc('Sticker: '+name)+'">'+g+'</svg>';
+  return g;
+}
+function sticker(n,cls){
+  const [name,fk,bg,acc]=STICKERS[n%STICKERS.length];
+  return '<svg class="'+(cls||'')+'" viewBox="0 0 100 100" role="img" aria-label="'+esc('Sticker: '+name)+'"><circle cx="50" cy="50" r="48" fill="#fff"/><circle cx="50" cy="50" r="43" fill="'+bg+'"/>'+kitten(fk,acc)+'</svg>';
+}
+// gattini decorativi lungo il percorso: 4 pose diverse, colori diversi
+const PAW='<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="15.5" rx="5.5" ry="4.5"/><circle cx="6" cy="9.5" r="2.3"/><circle cx="10" cy="6" r="2.3"/><circle cx="14" cy="6" r="2.3"/><circle cx="18" cy="9.5" r="2.3"/></svg>';
+const POSE=['sit','loaf','box','chubby','sit','box','loaf','chubby'];
+const PFUR=['ginger','grey','calico','white','tabby','cream','black'];
+const PACC=[['bow'],[],['flower'],['happy'],['glasses'],['bowblue'],['crown'],['happy'],['scarf'],['phones'],['party'],[]];
+function pathCat(i){
+  const pose=POSE[i%POSE.length],fk=PFUR[(i*3+1)%PFUR.length],[f,d]=FUR[fk];
+  let acc=PACC[i%PACC.length].filter(a=>!['heart','fish','yarn','steth','scarf'].includes(a)||pose=='sit');
+  let g='';
+  if(pose=='sit'){g='<path d="M68 88q20 2 18-20q-1-6-6-5" stroke="'+f+'" stroke-width="7" fill="none" stroke-linecap="round"/>'+kitten(fk,acc)}
+  else if(pose=='loaf'){acc=acc.filter(a=>a!='glasses'&&a!='shades');if(!acc.includes('happy'))acc.push('happy');
+    g='<path d="M84 82q12 6 2 14H46" stroke="'+f+'" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="58" cy="80" rx="32" ry="15" fill="'+f+'"/>'+
+      '<g transform="translate(6 30) scale(.7)">'+kitten(fk,acc,false)+'</g>'+
+      '<text x="70" y="44" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="#8c63f0">z</text><text x="80" y="32" font-family="Fredoka,sans-serif" font-weight="600" font-size="11" fill="#b49af5">z</text>'}
+  else if(pose=='box'){
+    g='<g transform="translate(12 6) scale(.76)">'+kitten(fk,acc,false)+'</g>'+
+      '<path d="M18 62h64v32H18z" fill="#d9a066"/><path d="M18 62 8 50h24l8 12zM82 62l10-12H68l-8 12z" fill="#c4874a"/><path d="M18 62h64" stroke="#b07636" stroke-width="2"/>'+
+      '<ellipse cx="40" cy="63" rx="6" ry="4" fill="'+f+'"/><ellipse cx="60" cy="63" rx="6" ry="4" fill="'+f+'"/><path d="M40 82h20" stroke="#b07636" stroke-width="2" stroke-linecap="round"/>'}
+  else{
+    g='<ellipse cx="50" cy="76" rx="27" ry="20" fill="'+f+'" stroke="'+d+'" stroke-width="1.5"/><ellipse cx="38" cy="94" rx="8" ry="4.5" fill="'+d+'"/><ellipse cx="62" cy="94" rx="8" ry="4.5" fill="'+d+'"/>'+
+      '<g transform="translate(4 -12) scale(.92)">'+kitten(fk,acc,false)+'</g>'+
+      '<circle cx="86" cy="88" r="7" fill="#c084fc"/><path d="M80 86q6 3 12-1M82 91q5 2 10-1" stroke="#9b55e6" stroke-width="1.3" fill="none"/><path d="M79 89q-8 6-14 2" stroke="#c084fc" stroke-width="1.5" fill="none"/>'}
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+g+'</svg>';
 }
 const stickerName=n=>STICKERS[n%STICKERS.length][0];
 
@@ -674,7 +711,7 @@ function renderHome(){
       '<button data-u="'+u+'" data-l="'+l+'" style="'+(op?'background:'+U.c:'')+'" aria-label="'+esc((U.lv||'A2')+', unità '+UNITS.slice(0,u+1).filter(x=>(x.lv||'A2')==(U.lv||'A2')).length+', '+LESSONS[l]+(dn?', completata':op?'':', bloccata'))+'">'+(dn?IC.check:op?(l==3?IC.trophy:IC.play):IC.lock)+'</button><span class="lab">'+LESSONS[l]+'</span></div>'}).join('');
     const lv=U.lv||'A2',num=UNITS.slice(0,u+1).filter(x=>(x.lv||'A2')==lv).length;
     const head=num==1?'<h2 class="lvhead"><span>Livello '+lv+'</span><small>'+(lv=='A2'?'Elementare':'Intermedio')+'</small></h2>':'';
-    return head+'<section class="unit"><div class="uhead" style="background:'+U.c+'"><div><span class="n">'+lv+' · Unità '+num+'</span><h2>'+esc(U.t)+'</h2><p>'+esc(U.d)+'</p></div>'+(n==4?'<span class="crown">Completata</span>':'<span class="crown">'+n+'/4</span>')+'</div><div class="path">'+nodes+'</div></section>'}).join('');
+    return head+'<section class="unit"><div class="uhead" style="background:'+U.c+'"><div><span class="n">'+lv+' · Unità '+num+'</span><h2>'+esc(U.t)+'</h2><p>'+esc(U.d)+'</p></div>'+(n==4?'<span class="crown">Completata</span>':'<span class="crown">'+n+'/4</span>')+'</div><div class="path">'+nodes+'<div class="pcat '+(u%2?'r':'l')+'" style="animation-delay:'+(u%3)*.7+'s">'+pathCat(u)+(u%3==1?'<span class="miao">'+['Miao!','Brava!','Dai!','Purr…'][u%4]+'</span>':'')+'</div></div></section>'+(u<UNITS.length-1?'<div class="paws" aria-hidden="true">'+PAW+PAW+PAW+PAW+'</div>':'')}).join('');
   show('home');
 }
 $('#units').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b)return;const u=+b.dataset.u,l=+b.dataset.l;
