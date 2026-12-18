@@ -683,6 +683,7 @@ function show(id){for(const s of ['home','lesson','done'])$('#'+s).hidden=s!=id;
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2400)}
 
 function renderHome(){
+  if(pendingReload){pendingReload=false;location.reload();return}
   const st=streakNow(),L=lvl(S.total),td=minsToday(),g=S.goalMin,won=!!S.trophies[today()],nt=Object.keys(S.trophies).length;
   $('#cStreak').innerHTML=(st?IC.flame:IC.flameOff)+'<span>'+st+'</span>';
   $('#cXp').innerHTML=IC.bolt+'<span>'+S.total+'</span>';
@@ -911,6 +912,21 @@ const imp=document.createElement('input');imp.type='file';imp.accept='applicatio
 imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)return;
   try{const r=JSON.parse(await f.text());if(!r||r.v!=1||typeof r.total!='number')throw 0;S={...fresh(),...r};save();closeM();renderHome();toast('Progressi ripristinati.')}
   catch(e){toast('Questo file non è una copia valida.')}});
+
+/* ---------- aggiornamenti automatici ---------- */
+// quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
+const APP_VER='v7';let pendingReload=false;
+function checkUpdate(){
+  if(!navigator.onLine)return;
+  fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=t.match(/APP_VER='(v\d+)'/);if(!m||m[1]==APP_VER)return;
+    try{if(sessionStorage.getItem('upd')==m[1])return;sessionStorage.setItem('upd',m[1])}catch(e){}
+    if(!cur&&$('#modal').hidden)location.reload();else pendingReload=true;
+  }).catch(()=>{});
+  try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update())}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')checkUpdate()});
+setTimeout(checkUpdate,1500);
 
 /* ---------- avvio ---------- */
 renderHome();
