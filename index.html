@@ -701,8 +701,10 @@ const canHear=()=>Date.now()>(S.earOff||0);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const canSpeak=()=>!!SR&&S.mic!==false&&Date.now()>(S.micOff||0);
 const NUM={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten','11':'eleven','12':'twelve','20':'twenty','100':'hundred'};
-const snorm=s=>norm(String(s).replace(/(\d+)(st|nd|rd|th)\b/gi,'$1')).split(' ').filter(Boolean).map(w=>NUM[w]||w);
-const near=(a,b)=>a==b||(a.length>=5&&b.length>=5&&lev(a,b)<=1)||(a.replace(/s$/,'')==b.replace(/s$/,'')&&a.length>3);
+// parole che il riconoscitore confonde perché suonano uguali
+const HOMO={too:'to',two:'to',four:'for',fore:'for',eye:'i',hear:'here',their:'there',theyre:'there',write:'right',no:'know',buy:'by',bye:'by',won:'one',week:'weak',eight:'ate',where:'wear',were:'wear',whether:'weather',sea:'see',meet:'meat',son:'sun',our:'hour',its:'it',an:'a',the:'a',ok:'okay',alright:'all right',mum:'mom',colour:'color',neighbour:'neighbor',neighbourhood:'neighborhood',realise:'realize',realised:'realized',practise:'practice',practised:'practiced',apologise:'apologize',apologised:'apologized',cancelled:'canceled',travelling:'traveling',programme:'program',centre:'center',favourite:'favorite',theatre:'theater'};
+const snorm=s=>norm(String(s).replace(/(\d+)(st|nd|rd|th)\b/gi,'$1').replace(/(\d+)/g,' $1 ')).split(' ').filter(Boolean).map(w=>NUM[w]||w).map(w=>HOMO[w]||w);
+const near=(a,b)=>{if(a==b)return true;const m=Math.min(a.length,b.length);if(m>=4&&lev(a,b)<=1)return true;if(m>=7&&lev(a,b)<=2)return true;return a.replace(/(e?s|ed)$/,'')==b.replace(/(e?s|ed)$/,'')&&m>=3};
 // quante parole del modello compaiono, nell'ordine, in quello che è stato capito
 function lcsMask(t,h){const m=t.length,n=h.length,D=Array.from({length:m+1},()=>new Array(n+1).fill(0));
   for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)D[i][j]=near(t[i-1],h[j-1])?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);
@@ -710,27 +712,41 @@ function lcsMask(t,h){const m=t.length,n=h.length,D=Array.from({length:m+1},()=>
   return mask}
 function scoreSay(e,heard){
   // parole mostrate a schermo -> parole normalizzate (una parola mostrata può diventarne due, es. I'm -> i am)
-  const disp=e.target.split(/\s+/),own=[],tw=[];disp.forEach((d,k)=>snorm(d).forEach(w=>{tw.push(w);own.push(k)}));
+  const disp=e.target.split(/\s+/),own=[],tw=[],opt=new Set();disp.forEach((d,k)=>snorm(d).forEach(w=>{tw.push(w);own.push(k)}));
+  // nelle parole singole "to" dell'infinito è facoltativo (to live -> live)
+  if(ITEMS[e.id]&&ITEMS[e.id].k=='w'&&tw[0]=='to'&&tw.length>1)opt.add(0);
   let best={score:-1,mask:null,heard:heard[0]||''};
   for(const h of heard){const hw=snorm(h);
-    const mask=lcsMask(tw,hw),sc=mask.filter(Boolean).length/Math.max(1,tw.length);
+    const mask=lcsMask(tw,hw);opt.forEach(i=>mask[i]=true);const sc=mask.filter(Boolean).length/Math.max(1,tw.length);
     let alt=0;for(const a of e.acc.slice(1)){const at=snorm(a),am=lcsMask(at,hw);alt=Math.max(alt,am.filter(Boolean).length/Math.max(1,at.length))}
     const s=Math.max(sc,alt);if(s>best.score)best={score:s,mask:sc>=alt?mask:mask.map(()=>true),heard:h}}
   const okw=disp.map((d,k)=>{const idx=own.map((o,i)=>o==k?i:-1).filter(i=>i>=0);return !idx.length||idx.every(i=>best.mask&&best.mask[i])});
-  const need=tw.length<=3?1:.8;
+  const need=tw.length<=2?1:tw.length<=4?.74:tw.length<=7?.7:.75;
   return {pass:best.score>=need,score:best.score,okw,heard:best.heard}
 }
-function recognize(){
+// su iPhone Safari spesso non manda il risultato "finale": teniamo anche quelli intermedi
+// e chiudiamo noi dopo 1,4 secondi di silenzio (o subito, se la frase è già tutta giusta)
+function recognize(onPart){
   return new Promise((res,rej)=>{
     let r;try{r=new SR()}catch(err){return rej('unsupported')}
-    r.lang=S.accent;r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
-    const got=[];let err=null;
-    r.onresult=ev=>{for(const rs of ev.results)for(let i=0;i<rs.length;i++)got.push(rs[i].transcript)};
+    r.lang=S.accent;r.interimResults=true;r.maxAlternatives=3;r.continuous=true;
+    let latest='',alts=[],err=null,done=false,quiet=null;
+    const stop=()=>{try{r.stop()}catch(e){}};
+    r.onresult=ev=>{
+      let txt='';alts=[];
+      for(let i=0;i<ev.results.length;i++){const rs=ev.results[i];txt+=(rs[0]&&rs[0].transcript||'')+' ';if(rs.isFinal)for(let j=1;j<rs.length;j++)alts.push(rs[j].transcript)}
+      latest=txt.replace(/\s+/g,' ').trim();
+      if(onPart&&onPart(latest))return stop();
+      clearTimeout(quiet);quiet=setTimeout(stop,1100);
+    };
     r.onerror=ev=>{err=ev.error||'error'};
-    r.onend=()=>{clearTimeout(r._t);ui.rec=null;if(err&&err!='no-speech'&&!got.length)rej(err);else res(got)};
+    r.onend=()=>{if(done)return;done=true;clearTimeout(r._t);clearTimeout(quiet);ui.rec=null;const got=latest?[latest,...alts]:[];
+      if(err&&err!='no-speech'&&err!='aborted'&&!got.length)rej(err);else res(got)};
     try{speechSynthesis.cancel()}catch(e){}
-    try{r.start()}catch(e){return rej('start')}
-    ui.rec=r;r._t=setTimeout(()=>{try{r.stop()}catch(e){}},9000);
+    // piccola pausa: evita che il microfono senta la fine della voce di Micio
+    setTimeout(()=>{try{r.start()}catch(e){done=true;return rej('start')}
+      ui.rec=r;r._t=setTimeout(stop,latest?12000:8000)},250);
+    ui.rec=r;
   })
 }
 
@@ -978,9 +994,11 @@ const MICERR={
 async function doSay(e){
   const mic=$('#mic'),heard=$('#heard');
   if(ui.rec){try{ui.rec.stop()}catch(_){}return}
-  mic.classList.add('rec');mic.setAttribute('aria-label','Sto ascoltando, tocca per fermare');heard.textContent='Ti ascolto…';
+  mic.classList.add('rec');mic.setAttribute('aria-label','Sto ascoltando, tocca per fermare');heard.textContent='Ti ascolto… tocca di nuovo il microfono quando hai finito.';
   let got;
-  try{got=await recognize()}catch(err){if(cur&&cur.q[cur.i]===e){mic.classList.remove('rec');
+  const spans=document.querySelectorAll('#tgt span');
+  const onPart=t=>{if(!t)return false;heard.textContent='"'+t+'"';const r=scoreSay(e,[t]);r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':''});return r.score>=1||(r.pass&&r.okw[r.okw.length-1])};
+  try{got=await recognize(onPart)}catch(err){if(cur&&cur.q[cur.i]===e){mic.classList.remove('rec');
     if(!navigator.onLine||err=='network'){offlineSay();return}
     heard.textContent=MICERR[err]||('Il microfono non ha funzionato ('+err+'). Riprova o salta.')}return}
   if(!cur||cur.q[cur.i]!==e||ui.locked)return;
@@ -988,7 +1006,7 @@ async function doSay(e){
   if(!got.length&&!navigator.onLine){offlineSay();return}
   if(!got.length){heard.textContent='Non ho sentito niente. Tocca il microfono e parla dopo il segnale.';return}
   const r=scoreSay(e,got);ui.tries++;
-  const spans=document.querySelectorAll('#tgt span');r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':'wno'});
+  r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':'wno'});
   if(r.pass){result(true,r.score>=1?'Pronuncia perfetta!':'Ho capito: "'+r.heard+'"');return}
   if(ui.tries>=3){result(false,'');return}
   heard.textContent='Ho capito: "'+r.heard+'". Le parole in rosso non le ho capite: ascolta e riprova ('+ui.tries+' di 3).';
@@ -1159,7 +1177,7 @@ imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)
 
 /* ---------- aggiornamenti automatici ---------- */
 // quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
-const APP_VER='v12';let pendingReload=false;
+const APP_VER='v13';let pendingReload=false;
 function checkUpdate(){
   if(!navigator.onLine)return;
   fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{

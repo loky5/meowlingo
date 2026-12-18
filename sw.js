@@ -1,6 +1,6 @@
 // Funziona anche senza internet: tiene in memoria i file dell'app.
 // Quando cambi index.html, aumenta il numero di versione qui sotto.
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = 'meowlingo-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
