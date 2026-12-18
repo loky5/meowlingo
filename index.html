@@ -49,6 +49,7 @@ svg{display:block}
 .week span{flex:1;text-align:center;font-size:13px;color:#d9ccff}
 .week i{display:block;margin:2px auto 0;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.18)}
 .week i.on{background:var(--sun)}
+.week span.fut{opacity:.45}
 .week i.tro{background:none;width:24px;height:24px}
 .week i.tro svg{width:24px;height:24px}
 .tbig{width:170px;height:170px;filter:drop-shadow(0 8px 12px rgba(60,20,120,.3));animation:pop .7s ease-out}
@@ -865,7 +866,8 @@ function renderHome(){
   $('#trophyCount').innerHTML=sticker(dayStk(today())).replace('<svg','<svg style="'+(won?'':'filter:grayscale(1);opacity:.55')+'"')+'<span>'+nt+'</span>';$('#trophyCount').setAttribute('aria-label','Album sticker del mese: '+nt);
   $('#heroMsg').textContent=won?'Sticker di oggi conquistato. Micio fa le fusa.':st?'Serie di '+st+(st==1?' giorno':' giorni')+': non interromperla!':'Una lezione al giorno e Micio è contento.';
   const names=['D','L','M','M','G','V','S'];
-  $('#week').innerHTML=[-6,-5,-4,-3,-2,-1,0].map(k=>{const d=new Date();d.setDate(d.getDate()+k);const key=dkey(d);return '<span>'+names[d.getDay()]+(S.trophies[key]?'<i class="tro'+(k==0?' today':'')+'">'+sticker(dayStk(key))+'</i>':'<i class="'+((S.days[key]||S.secs[key])?'on':'')+(k==0?' today':'')+'"></i>')+'</span>'}).join('');
+  const dow=(new Date().getDay()+6)%7;
+  $('#week').innerHTML=[0,1,2,3,4,5,6].map(i=>i-dow).map(k=>{const d=new Date();d.setDate(d.getDate()+k);const key=dkey(d);return '<span'+(k>0?' class="fut"':'')+'>'+names[d.getDay()]+(S.trophies[key]?'<i class="tro'+(k==0?' today':'')+'">'+sticker(dayStk(key))+'</i>':'<i class="'+((S.days[key]||S.secs[key])?'on':'')+(k==0?' today':'')+'"></i>')+'</span>'}).join('');
   $('#heroCat').innerHTML='<div class="cat bob">'+cat(won?'happy':'idle')+'</div>';
   $('#lvlTxt').textContent='Livello '+L.n;
   $('#lvlNext').textContent=(L.need-L.into)+' XP al livello '+(L.n+1);
@@ -1181,7 +1183,7 @@ imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)
 
 /* ---------- aggiornamenti automatici ---------- */
 // quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
-const APP_VER='v14';let pendingReload=false;
+const APP_VER='v15';let pendingReload=false;
 function checkUpdate(){
   if(!navigator.onLine)return;
   fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
