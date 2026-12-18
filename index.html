@@ -180,6 +180,10 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;z-index:30;max-width:90%;text-align:center}
 .lvhead{margin:30px 16px 0;display:flex;align-items:baseline;gap:10px;font-size:26px;color:var(--vio2)}
 .lvhead small{font-family:Nunito,sans-serif;font-size:15px;font-weight:700;color:var(--mute)}
+.lvtest{margin:12px 16px 0;width:calc(100% - 32px);display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px dashed var(--vio2);border-radius:18px;padding:10px 14px;min-height:64px}
+.lvtest .cat,.lvtest>svg{width:52px;flex:none}.lvtest>svg{height:auto}
+.lvtest b{display:block;color:var(--vio2)}.lvtest small{color:var(--mute);font-size:14px}
+.lvok{margin:8px 16px 0;color:var(--ok);font-weight:800;font-size:15px}
 /* pronuncia */
 .target{display:block;font-size:22px;line-height:1.45}
 .target span{transition:color .2s}
@@ -593,7 +597,7 @@ const daysIn=(y,m)=>new Date(y,m+1,0).getDate();
 
 /* ---------- stato salvato ---------- */
 const KEY='valeria-inglese-v1';
-const fresh=()=>({v:1,total:0,days:{},streak:0,last:'',best:0,done:{},weak:{},goal:30,accent:'en-US',rate:1,lessons:0,all:false,mic:true,micOff:0,earOff:0,goalMin:15,secs:{},trophies:{},t:0});
+const fresh=()=>({v:1,total:0,days:{},streak:0,last:'',best:0,done:{},weak:{},goal:30,accent:'en-US',rate:1,lessons:0,all:false,mic:true,micOff:0,earOff:0,goalMin:15,secs:{},trophies:{},passed:{},t:0});
 let S=fresh();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v==1)S={...fresh(),...r}}catch(e){}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -607,7 +611,11 @@ function addTime(){
 const minsToday=()=>Math.floor((S.secs[today()]||0)/60);
 const streakNow=()=>(S.last==today()||S.last==dayOff(-1))?S.streak:0;
 function lvl(t){let n=1,base=0,need=100;while(t>=base+need){base+=need;n++;need+=50}return{n,into:t-base,need}}
-const unlocked=(u,l)=>{if(S.all||(u==0&&l==0)||(UNITS[u].free&&l==0))return true;return l>0?!!S.done[u+'-'+(l-1)]:!!S.done[(u-1)+'-3']};
+const lvOf=u=>UNITS[u].lv||'A2',LVS=['A2','B1'];
+// livello superato col test: tutte le sue lezioni sono aperte, e anche l'inizio del livello successivo
+const unlocked=(u,l)=>{if(S.all||(u==0&&l==0)||(UNITS[u].free&&l==0))return true;
+  if(S.passed&&S.passed[lvOf(u)])return true;
+  if(l==0&&u>0&&lvOf(u)!=lvOf(u-1)&&S.passed&&S.passed[lvOf(u-1)])return true;return l>0?!!S.done[u+'-'+(l-1)]:!!S.done[(u-1)+'-3']};
 
 /* ---------- voce ---------- */
 let voices=[];
@@ -741,14 +749,36 @@ function renderHome(){
       return '<div class="node '+(op?'':'lock ')+(now?'now':'')+'" style="transform:translateX('+off+'px)">'+(now?'<span class="tip">Inizia</span>':'')+
       '<button data-u="'+u+'" data-l="'+l+'" style="'+(op?'background:'+U.c:'')+'" aria-label="'+esc((U.lv||'A2')+', unità '+UNITS.slice(0,u+1).filter(x=>(x.lv||'A2')==(U.lv||'A2')).length+', '+LESSONS[l]+(dn?', completata':op?'':', bloccata'))+'">'+(dn?IC.check:op?(l==3?IC.trophy:IC.play):IC.lock)+'</button><span class="lab">'+LESSONS[l]+'</span></div>'}).join('');
     const lv=U.lv||'A2',num=UNITS.slice(0,u+1).filter(x=>(x.lv||'A2')==lv).length;
-    const head=num==1?'<h2 class="lvhead"><span>Livello '+lv+'</span><small>'+(lv=='A2'?'Elementare':'Intermedio')+'</small></h2>':'';
+    const prevLv=LVS[LVS.indexOf(lv)-1],canTest=num==1&&prevLv&&!S.passed[prevLv];
+    const head=num==1?'<h2 class="lvhead"><span>Livello '+lv+'</span><small>'+(lv=='A2'?'Elementare':'Intermedio')+'</small></h2>'+
+      (canTest?'<button class="lvtest" data-test="'+prevLv+'">'+cat('idle')+'<span><b>Conosci già l\'inglese '+prevLv+'?</b><small>Fai il test di 20 domande e salta al '+lv+'</small></span></button>':'')+
+      (prevLv&&S.passed[prevLv]?'<p class="lvok">Test '+prevLv+' superato: tutte le lezioni '+prevLv+' sono aperte.</p>':''):'';
     return head+'<section class="unit"><div class="uhead" style="background:'+U.c+'"><div><span class="n">'+lv+' · Unità '+num+'</span><h2>'+esc(U.t)+'</h2><p>'+esc(U.d)+'</p></div>'+(n==4?'<span class="crown">Completata</span>':'<span class="crown">'+n+'/4</span>')+'</div><div class="path">'+nodes+'<div class="pcat '+(u%2?'r':'l')+'" style="animation-delay:'+(u%3)*.7+'s">'+pathCat(u)+(u%3==1?'<span class="miao">'+['Miao!','Brava!','Dai!','Purr…'][u%4]+'</span>':'')+'</div></div></section>'+(u<UNITS.length-1?'<div class="paws" aria-hidden="true">'+PAW+PAW+PAW+PAW+'</div>':'')}).join('');
   show('home');
 }
-$('#units').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b)return;const u=+b.dataset.u,l=+b.dataset.l;
+$('#units').addEventListener('click',e=>{const tb=e.target.closest('button[data-test]');if(tb){testIntro(tb.dataset.test);return}
+  const b=e.target.closest('button[data-u]');if(!b)return;const u=+b.dataset.u,l=+b.dataset.l;
   if(!unlocked(u,l))return toast('Completa prima la lezione precedente (o sblocca tutto nelle impostazioni).');start(u,l)});
 $('#revBtn').addEventListener('click',()=>{cur={rev:1,q:buildReview(),i:0,ok:0,err:0,t0:Date.now()};cur.n=cur.q.length;show('lesson');renderEx()});
 $('#spkBtn').addEventListener('click',()=>{if(!canSpeak()){S.micOff=0;save()}cur={rev:1,spk:1,q:buildSpeak(),i:0,ok:0,err:0,t0:Date.now()};cur.n=cur.q.length;show('lesson');renderEx()});
+// test per saltare un livello: 20 domande prese da tutto il livello, senza ripetizioni degli errori
+const PASS=.8;
+function testIntro(lv){
+  const next=LVS[LVS.indexOf(lv)+1];
+  modal('<div style="display:flex;gap:12px;align-items:center"><div style="width:70px;flex:none">'+cat('idle')+'</div><h3>Test di livello '+lv+'</h3></div>'+
+    '<p>20 domande su tutto il livello '+lv+': parole, frasi, ascolto e scrittura. Se ne fai giuste almeno 16, si aprono tutte le lezioni '+lv+' e puoi iniziare il '+next+'.</p>'+
+    '<p>Gli errori non tornano indietro e non vengono contati come punti deboli. Puoi rifarlo quando vuoi.</p>'+
+    '<div class="two"><button class="btn ghost" id="mClose">Non ora</button><button class="btn" id="mTest" data-lv="'+lv+'">Inizia il test</button></div>');
+}
+function buildTest(lv){
+  const us=UNITS.filter(U=>(U.lv||'A2')==lv),sents=shuf(us.flatMap(U=>U.S)),words=shuf(us.flatMap(U=>U.W));
+  const T=['type','tiles','gap','mcs','listen','dict','type','gap','tiles','mcs','dict','type','gap','tiles','listen','mcs'];
+  const q=T.map((t,i)=>MK[t](sents[i]));
+  [2,7,12,17].forEach((pos,i)=>q.splice(pos,0,MK.mcw(words[i])));
+  return adapt(q);
+}
+function startTest(lv){cur={test:lv,q:buildTest(lv),i:0,ok:0,err:0,t0:Date.now()};cur.n=cur.q.length;show('lesson');renderEx()}
+const prog=()=>cur.test?cur.i/cur.n*100:Math.min(100,cur.ok/cur.n*100);
 function start(u,l){cur={u,l,q:build(u,l),i:0,ok:0,err:0,t0:Date.now()};cur.n=cur.q.length;show('lesson');renderEx()}
 
 /* ---------- lezione ---------- */
@@ -759,7 +789,7 @@ function optsUI(opts){return '<div class="opts">'+opts.map((o,i)=>'<button class
 function renderEx(){
   if(ui.rec){try{ui.rec.abort()}catch(_){}}
   const e=cur.q[cur.i];ui={sel:null,built:[],m:{a:null,b:null,done:0},tries:0,t0:Date.now()};
-  $('#lBar').style.width=Math.min(100,cur.ok/cur.n*100)+'%';
+  $('#lBar').style.width=prog()+'%';
   const f=$('#lFoot');f.className='lfoot';$('#fb').hidden=true;const go=$('#go');go.textContent='Controlla';go.className='btn';go.disabled=true;go.hidden=e.type=='match'||e.type=='say';
   const earSkip='<button class="skip" id="skipEar">Non posso ascoltare adesso</button>';
   let h='<span class="kind">'+KIND[e.type]+(e.re?' · di nuovo':'')+'</span>';
@@ -862,8 +892,8 @@ function skipSay(){
 function weak(e,ok){const ids=e.ids||[e.id];for(const id of ids){if(!id)continue;if(ok){if(S.weak[id]&&--S.weak[id]<=0)delete S.weak[id]}else S.weak[id]=(S.weak[id]||0)+1}}
 function result(ok,note){
   const e=cur.q[cur.i];ui.locked=true;
-  if(ok){cur.ok++;if(e.type!='match')weak(e,true)}else{cur.err++;weak(e,false);if((e.re||0)<2){const r=e.type=='mcw'||e.type=='mcs'||e.type=='gap'?{...e,opts:shuf(e.opts)}:e.bank?{...e,bank:shuf(e.bank)}:{...e};r.re=(e.re||0)+1;cur.q.push(r);cur.n++}}
-  $('#lBar').style.width=Math.min(100,cur.ok/cur.n*100)+'%';
+  if(ok){cur.ok++;if(e.type!='match'&&!cur.test)weak(e,true)}else{cur.err++;if(!cur.test)weak(e,false);if((e.re||0)<2&&!cur.test){const r=e.type=='mcw'||e.type=='mcs'||e.type=='gap'?{...e,opts:shuf(e.opts)}:e.bank?{...e,bank:shuf(e.bank)}:{...e};r.re=(e.re||0)+1;cur.q.push(r);cur.n++}}
+  $('#lBar').style.width=prog()+'%';
   const f=$('#lFoot');f.className='lfoot '+(ok?'ok':'bad');
   const fb=$('#fb');fb.hidden=false;
   const head=ok?pick(['Giusto!','Perfetto!','Ottimo!','Brava!','Esatto così!']):'Non proprio.';
@@ -878,6 +908,7 @@ function result(ok,note){
 $('#go').addEventListener('click',()=>{if(!ui.locked)return check();addTime();ui.locked=false;cur.i++;if(cur.i>=cur.q.length)finish();else renderEx()});
 
 function finish(){
+  if(cur.test)return finishTest();
   const c=cur,secs=Math.round((Date.now()-c.t0)/1000),acc=Math.round(c.ok/Math.max(1,c.ok+c.err)*100);
   const xp=10+(c.err==0?5:0)+(c.l==3?5:0);
   const t=today(),before=S.days[t]||0;
@@ -891,6 +922,18 @@ function finish(){
     '<div class="stats"><div class="stat"><small>XP</small><b>+'+xp+'</b></div><div class="stat"><small>Precisione</small><b>'+acc+'%</b></div><div class="stat"><small>Serie</small><b>'+S.streak+'</b></div></div>'+
     '<p style="margin:0;color:var(--mute)">Tempo: '+Math.floor(secs/60)+':'+pad(secs%60)+'</p><button class="btn" id="back">Continua</button>';
   cur=null;show('done');$('#back').addEventListener('click',renderHome);
+}
+
+function finishTest(){
+  const c=cur,lv=c.test,next=LVS[LVS.indexOf(lv)+1],sc=c.ok,pass=sc>=Math.ceil(c.n*PASS),t=today();
+  if(S.last!=t){S.streak=S.last==dayOff(-1)?S.streak+1:1;S.last=t;S.best=Math.max(S.best,S.streak)}
+  const xp=pass?30:10;S.total+=xp;S.days[t]=(S.days[t]||0)+xp;if(pass)S.passed[lv]=1;save();
+  const tro=!!c.trophy;
+  $('#done').innerHTML=(tro?sticker(dayStk(t),'tbig')+'<p style="margin:0;font-weight:800;color:var(--vio2)">Nuovo sticker: '+esc(stickerName(dayStk(t)))+'!</p>':'<div class="cat bob">'+cat(pass?'happy':'sad')+'</div>')+
+    '<h1>'+(pass?'Test superato!':sc>=c.n*.6?'Quasi!':'Non ancora')+'</h1><p style="margin:0;font-weight:700">'+(pass?'Hai fatto '+sc+' su '+c.n+'. Le lezioni '+lv+' sono tutte aperte: puoi passare al '+next+'.':'Hai fatto '+sc+' su '+c.n+', ne servivano '+Math.ceil(c.n*PASS)+'. Ripassa qualche unità '+lv+' e riprova quando vuoi.')+'</p>'+
+    '<div class="stats"><div class="stat"><small>Giuste</small><b>'+sc+'/'+c.n+'</b></div><div class="stat"><small>XP</small><b>+'+xp+'</b></div><div class="stat"><small>Serie</small><b>'+S.streak+'</b></div></div>'+
+    '<button class="btn" id="back">'+(pass?'Vai al '+next:'Continua')+'</button>';
+  cur=null;show('done');$('#back').addEventListener('click',()=>{renderHome();if(pass){const h=[...document.querySelectorAll('.lvhead')].find(x=>x.textContent.includes(next));if(h)h.scrollIntoView({block:'start'});scrollBy(0,-70)}});
 }
 
 /* ---------- finestre ---------- */
@@ -953,6 +996,7 @@ $('#sheet').addEventListener('click',e=>{
   if(id=='mAlbum'){const d=new Date();album(d.getFullYear(),d.getMonth());return}
   if(id=='mPrevY'){yearSummary(sumY-1);return}
   if(id=='mNextY'){yearSummary(sumY+1);return}
+  if(id=='mTest'){closeM();startTest(b.dataset.lv);return}
   if(id=='mExport'){exportData();return}
   if(id=='mImport'){$('#impFile').click();return}
   if(id=='mReset'){modal('<h3>Azzerare tutti i progressi?</h3><p>XP, serie e lezioni completate verranno cancellati. Non si può annullare.</p><div class="two"><button class="btn ghost" id="mClose">Annulla</button><button class="btn badb" id="mWipe">Azzera</button></div>');return}
@@ -973,7 +1017,7 @@ imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)
 
 /* ---------- aggiornamenti automatici ---------- */
 // quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
-const APP_VER='v8';let pendingReload=false;
+const APP_VER='v9';let pendingReload=false;
 function checkUpdate(){
   if(!navigator.onLine)return;
   fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
