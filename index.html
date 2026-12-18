@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meowlingo</title>
-<meta name="description" content="Meowlingo: inglese livello A2 per italiani, con Micio il gattino nero.">
+<meta name="description" content="Meowlingo: inglese livelli A2 e B1 per italiani, con Micio il gattino nero.">
 <meta name="theme-color" content="#6b3bd6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -142,6 +142,8 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 .sheet p{margin:0;color:var(--mute);font-size:15px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;z-index:30;max-width:90%;text-align:center}
+.lvhead{margin:30px 16px 0;display:flex;align-items:baseline;gap:10px;font-size:26px;color:var(--vio2)}
+.lvhead small{font-family:Nunito,sans-serif;font-size:15px;font-weight:700;color:var(--mute)}
 /* pronuncia */
 .target{display:block;font-size:22px;line-height:1.45}
 .target span{transition:color .2s}
@@ -328,7 +330,77 @@ s:[['Le faccio un prelievo di sangue.','I am going to take a blood sample.',['I 
 ['La ferita sta guarendo bene.','The wound is healing well.',['The wound is healing nicely'],['healing',['heal','heals','healed']]],
 ['Ha avuto effetti collaterali?','Have you had any side effects?',['Did you have any side effects','Have you had side effects','Did you have side effects'],['side',['sides','beside','inside']]],
 ['Il medico passerà più tardi.','The doctor will come later.',['The doctor will come by later','The doctor will be here later','The doctor will see you later','The doctor is coming later'],['will',['would','is','does']]],
-['Domani può tornare a casa.','You can go home tomorrow.',['Tomorrow you can go home','You can go back home tomorrow','Tomorrow you can go back home'],['home',['house','at home','to home']]]]}
+['Domani può tornare a casa.','You can go home tomorrow.',['Tomorrow you can go home','You can go back home tomorrow','Tomorrow you can go back home'],['home',['house','at home','to home']]]]},
+{t:'Racconti al passato',d:'Past continuous e past perfect: while, when, had',c:'#4a2a9c',lv:'B1',free:1,
+w:[['mentre','while'],['improvvisamente','suddenly'],['succedere','to happen'],['incidente','accident'],['rompere','to break'],['cadere','to fall'],['accorgersi','to realise',['to realize','to notice']],['pioggia','rain']],
+s:[['Stavo cucinando quando ha squillato il telefono.','I was cooking when the phone rang.',['I was cooking when the telephone rang'],['rang',['ringed','rung','ring']]],
+['Mentre camminavo, ha cominciato a piovere.','While I was walking, it started to rain.',['While I was walking it began to rain','It started to rain while I was walking','It started raining while I was walking','While I was walking it started raining'],['While',['During','For','Meanwhile']]],
+['Cosa stavi facendo ieri alle otto?','What were you doing yesterday at eight?',['What were you doing at eight yesterday','What were you doing at 8 yesterday','What were you doing yesterday at 8'],['were',['was','did','are']]],
+['Improvvisamente si è spenta la luce.','Suddenly the lights went out.',['Suddenly the light went out','The lights suddenly went out','The light suddenly went out'],['went',['gone','go','goes']]],
+['Mi sono accorta di aver dimenticato le chiavi.','I realised I had forgotten my keys.',['I realized I had forgotten my keys','I realised that I had forgotten my keys','I realized that I had forgotten my keys','I noticed I had forgotten my keys','I realised I had forgotten the keys','I realized I had forgotten the keys'],['had',['have','was','did']]],
+['È caduta e si è rotta il braccio.','She fell and broke her arm.',['She fell down and broke her arm','She fell over and broke her arm'],['broke',['broken','breaked','break']]],
+['Cosa è successo dopo?','What happened next?',['What happened after that','What happened then','What happened afterwards'],['happened',['happen','happens','happening']]],
+['Quando sono arrivata, il film era già iniziato.','When I arrived, the film had already started.',['When I arrived the movie had already started','When I arrived the film had already begun','When I arrived the movie had already begun','The film had already started when I arrived','The movie had already started when I arrived'],['already',['yet','still','ever']]]]},
+{t:'Da quanto tempo?',d:'Present perfect continuous, since e for',c:'#6a2aa8',lv:'B1',
+w:[['da quando','since'],['ultimamente','lately',['recently']],['esercitarsi','to practise',['to practice']],['aspettare','to wait'],['ormai','by now'],['abbastanza','enough'],['progresso','progress'],['abituarsi','to get used to']],
+s:[['Studio inglese da due anni.','I have been studying English for two years.',['I have studied English for two years'],['for',['since','from','during']]],
+['Ti aspetto da mezz\'ora!','I have been waiting for you for half an hour!',['I have been waiting for half an hour'],['waiting',['wait','waited','waits']]],
+['Lavoro qui dal 2020.','I have been working here since 2020.',['I have worked here since 2020'],['since',['for','from','by']]],
+['Ultimamente dormo male.','I have been sleeping badly lately.',['I have not been sleeping well lately','I have been sleeping badly recently','Lately I have been sleeping badly'],['lately',['late','later','latest']]],
+['Da quanto tempo vivi qui?','How long have you been living here?',['How long have you lived here'],['long',['much','many','time']]],
+['Mi sto abituando al nuovo lavoro.','I am getting used to the new job.',['I am getting used to my new job'],['used',['use','using','usual']]],
+['Hai fatto molti progressi.','You have made a lot of progress.',['You have made lots of progress','You have made much progress'],['made',['done','did','make']]],
+['Non mi sono esercitata abbastanza.','I have not practised enough.',['I have not practiced enough','I did not practise enough','I did not practice enough'],['enough',['too','much','plenty']]]]},
+{t:'Se...',d:'Periodo ipotetico: if, would, unless',c:'#8a2a9c',lv:'B1',
+w:[['se','if'],['a meno che','unless'],['vincere','to win'],['lotteria','lottery'],['consiglio','advice'],['scelta','choice'],['al posto tuo','if I were you'],['decidere','to decide']],
+s:[['Se piove, restiamo a casa.','If it rains, we will stay at home.',['If it rains we will stay home','We will stay at home if it rains','We will stay home if it rains'],['rains',['rain','rained','raining']]],
+['Se vincessi alla lotteria, viaggerei per il mondo.','If I won the lottery, I would travel around the world.',['If I won the lottery I would travel the world','I would travel around the world if I won the lottery','I would travel the world if I won the lottery'],['would',['will','had','did']]],
+['Al posto tuo, accetterei il lavoro.','If I were you, I would accept the job.',['If I were you I would take the job','If I was you I would accept the job','If I was you I would take the job'],['were',['am','be','been']]],
+['Non verrò a meno che tu non mi inviti.','I will not come unless you invite me.',[],['unless',['if','until','without']]],
+['Cosa faresti al mio posto?','What would you do in my place?',['What would you do if you were me','What would you do in my position','What would you do in my shoes'],['would',['will','did','do']]],
+['Se hai tempo, chiamami.','If you have time, call me.',['Call me if you have time','If you have time give me a call'],['have',['had','has','having']]],
+['Se avessi più soldi, comprerei una casa.','If I had more money, I would buy a house.',['I would buy a house if I had more money'],['had',['have','has','having']]],
+['Ti do un consiglio. Non preoccuparti.','Let me give you some advice. Do not worry.',['I will give you some advice do not worry','Here is some advice do not worry','Let me give you a piece of advice do not worry'],['advice',['advices','advise','advises']]]]},
+{t:'Opinioni',d:'Dire cosa pensi, essere d\'accordo o no',c:'#3f3aa8',lv:'B1',
+w:[['secondo me','in my opinion'],['essere d\'accordo','to agree'],['però','however'],['invece','instead'],['vantaggio','advantage'],['svantaggio','disadvantage'],['dipende','it depends'],['convincere','to convince']],
+s:[['Secondo me, è una buona idea.','In my opinion, it is a good idea.',['I think it is a good idea','In my opinion that is a good idea'],['opinion',['opinions','idea','think']]],
+['Sono d\'accordo con te.','I agree with you.',[],['agree',['agreed','agreeing','agrees']]],
+['Non sono del tutto d\'accordo.','I do not completely agree.',['I do not totally agree','I do not fully agree','I do not entirely agree'],['completely',['complete','completed','completing']]],
+['Dipende dalla situazione.','It depends on the situation.',[],['on',['of','from','by']]],
+['Qual è il vantaggio principale?','What is the main advantage?',[],['main',['mainly','more','most']]],
+['Hai ragione, però costa troppo.','You are right, but it costs too much.',['You are right however it costs too much','You are right but it is too expensive'],['too',['to','very','so']]],
+['Mi hai convinto.','You have convinced me.',['You convinced me'],['convinced',['convince','convincing','convinces']]],
+['Invece di lamentarti, cerca una soluzione.','Instead of complaining, look for a solution.',['Instead of complaining try to find a solution','Instead of complaining find a solution'],['Instead',['Rather','Despite','Without']]]]},
+{t:'Passivo e notizie',d:'Forma passiva: is made, was built, has been',c:'#5e2fb0',lv:'B1',
+w:[['costruito','built'],['scoperto','discovered'],['notizia','news'],['giornale','newspaper'],['inventato','invented'],['furto','theft'],['arrestato','arrested'],['tradotto','translated']],
+s:[['Questo ponte è stato costruito nel 1900.','This bridge was built in 1900.',[],['built',['build','builded','building']]],
+['Il libro è stato tradotto in venti lingue.','The book has been translated into twenty languages.',['The book was translated into twenty languages','The book has been translated into 20 languages','The book was translated into 20 languages'],['translated',['translate','translating','translation']]],
+['Il telefono è stato inventato da Bell.','The telephone was invented by Bell.',['The phone was invented by Bell'],['by',['from','of','with']]],
+['Il formaggio è fatto con il latte.','Cheese is made from milk.',['Cheese is made with milk','The cheese is made from milk','The cheese is made with milk'],['made',['make','did','done']]],
+['Due uomini sono stati arrestati ieri.','Two men were arrested yesterday.',[],['were',['was','are','have']]],
+['La riunione è stata annullata.','The meeting has been cancelled.',['The meeting has been canceled','The meeting was cancelled','The meeting was canceled'],['been',['being','be','was']]],
+['Hai sentito la notizia?','Have you heard the news?',['Did you hear the news'],['heard',['hear','listened','heared']]],
+['L\'inglese si parla in tutto il mondo.','English is spoken all over the world.',['English is spoken around the world','English is spoken throughout the world'],['spoken',['speak','spoke','speaking']]]]},
+{t:'Richieste e racconti',d:'Chiedere con gentilezza e riferire cosa ha detto qualcuno',c:'#7b2f9e',lv:'B1',
+w:[['ti dispiacerebbe…?','would you mind'],['chiedere','to ask'],['rispondere','to answer',['to reply']],['promettere','to promise'],['ricordare a qualcuno','to remind'],['spiegare','to explain'],['lamentarsi','to complain'],['scusarsi','to apologise',['to apologize']]],
+s:[['Ti dispiacerebbe chiudere la finestra?','Would you mind closing the window?',[],['closing',['close','closed','closes']]],
+['Mi ha detto che era stanca.','She told me she was tired.',['She told me that she was tired','She said she was tired','She said that she was tired'],['told',['said','talked','tell']]],
+['Mi ha chiesto dove abitavo.','He asked me where I lived.',['He asked me where I was living'],['lived',['live','living','lives']]],
+['Ha detto che sarebbe arrivato tardi.','He said he would arrive late.',['He said that he would arrive late','He said he would be late','He said that he would be late'],['would',['will','is','does']]],
+['Potresti spiegarmelo di nuovo?','Could you explain it to me again?',['Could you explain it again','Can you explain it to me again'],['explain',['explaining','explains','explained']]],
+['Mi ha promesso che mi avrebbe chiamata.','He promised he would call me.',['He promised that he would call me','He promised to call me'],['promised',['promise','promising','promises']]],
+['Ricordami di comprare il latte.','Remind me to buy milk.',['Remind me to buy some milk','Remind me to buy the milk'],['Remind',['Remember','Recall','Memory']]],
+['Si è scusato per il ritardo.','He apologised for being late.',['He apologized for being late','He apologised for the delay','He apologized for the delay','He said sorry for being late'],['for',['of','to','about']]]]},
+{t:'In reparto: consegne e spiegazioni',d:'Infermieristica: spiegare, rassicurare, passare le consegne',c:'#2f4fa8',lv:'B1',free:1,
+w:[['consegne (cambio turno)','handover'],['turno','shift'],['parametri vitali','vital signs'],['ricoverato','admitted'],['peggiorare','to get worse'],['migliorare','to improve',['to get better']],['catetere','catheter'],['cartella clinica','medical record',['patient record','chart']]],
+s:[['Il paziente del letto quattro è stato ricoverato ieri sera.','The patient in bed four was admitted last night.',['The patient in bed 4 was admitted last night','The patient in bed four was admitted yesterday evening','The patient in bed 4 was admitted yesterday evening'],['admitted',['admit','admitting','admission']]],
+['Ha dormito bene stanotte?','Did you sleep well last night?',[],['sleep',['slept','sleeping','sleeps']]],
+['Sentirà solo un piccolo pizzico.','You will only feel a small pinch.',['You will just feel a small pinch','You will only feel a little pinch','You will just feel a little pinch'],['feel',['feeling','felt','feels']]],
+['Non si preoccupi, è una procedura di routine.','Do not worry, it is a routine procedure.',['Do not worry it is a normal procedure','Do not worry this is a routine procedure'],['routine',['routines','route','routing']]],
+['Se il dolore peggiora, mi chiami subito.','If the pain gets worse, call me immediately.',['If the pain gets worse call me straight away','If the pain gets worse call me right away','Call me immediately if the pain gets worse'],['worse',['worst','bad','badder']]],
+['I parametri vitali sono stabili.','The vital signs are stable.',['Vital signs are stable','The vitals are stable'],['stable',['stabile','stability','stably']]],
+['Le ho già dato l\'antidolorifico alle due.','I already gave her the painkiller at two.',['I gave her the painkiller at two','I already gave her the painkiller at 2','I already gave you the painkiller at two','I already gave him the painkiller at two'],['painkiller',['painkilling','painful','painless']]],
+['Il medico di guardia passerà dopo il giro visite.','The doctor on duty will come after the ward round.',['The doctor on call will come after the ward round','The duty doctor will come after the ward round'],['duty',['turn','work','job']]]]}
 ];
 const LESSONS=['Parole','Frasi','Ascolto','Sfida'];
 // 'say' = pronuncia una frase, 'sayw' = pronuncia una parola (solo dove il browser riconosce la voce)
@@ -529,8 +601,10 @@ function renderHome(){
     const nodes=[0,1,2,3].map(l=>{const k=u+'-'+l,dn=S.done[k],op=unlocked(u,l),now=op&&!dn&&first;if(now)first=false;
       const off=[0,60,0,-60][l];
       return '<div class="node '+(op?'':'lock ')+(now?'now':'')+'" style="transform:translateX('+off+'px)">'+(now?'<span class="tip">Inizia</span>':'')+
-      '<button data-u="'+u+'" data-l="'+l+'" style="'+(op?'background:'+U.c:'')+'" aria-label="'+esc('Unità '+(u+1)+', '+LESSONS[l]+(dn?', completata':op?'':', bloccata'))+'">'+(dn?IC.check:op?(l==3?IC.trophy:IC.play):IC.lock)+'</button><span class="lab">'+LESSONS[l]+'</span></div>'}).join('');
-    return '<section class="unit"><div class="uhead" style="background:'+U.c+'"><div><span class="n">Unità '+(u+1)+'</span><h2>'+esc(U.t)+'</h2><p>'+esc(U.d)+'</p></div>'+(n==4?'<span class="crown">Completata</span>':'<span class="crown">'+n+'/4</span>')+'</div><div class="path">'+nodes+'</div></section>'}).join('');
+      '<button data-u="'+u+'" data-l="'+l+'" style="'+(op?'background:'+U.c:'')+'" aria-label="'+esc((U.lv||'A2')+', unità '+UNITS.slice(0,u+1).filter(x=>(x.lv||'A2')==(U.lv||'A2')).length+', '+LESSONS[l]+(dn?', completata':op?'':', bloccata'))+'">'+(dn?IC.check:op?(l==3?IC.trophy:IC.play):IC.lock)+'</button><span class="lab">'+LESSONS[l]+'</span></div>'}).join('');
+    const lv=U.lv||'A2',num=UNITS.slice(0,u+1).filter(x=>(x.lv||'A2')==lv).length;
+    const head=num==1?'<h2 class="lvhead"><span>Livello '+lv+'</span><small>'+(lv=='A2'?'Elementare':'Intermedio')+'</small></h2>':'';
+    return head+'<section class="unit"><div class="uhead" style="background:'+U.c+'"><div><span class="n">'+lv+' · Unità '+num+'</span><h2>'+esc(U.t)+'</h2><p>'+esc(U.d)+'</p></div>'+(n==4?'<span class="crown">Completata</span>':'<span class="crown">'+n+'/4</span>')+'</div><div class="path">'+nodes+'</div></section>'}).join('');
   show('home');
 }
 $('#units').addEventListener('click',e=>{const b=e.target.closest('button[data-u]');if(!b)return;const u=+b.dataset.u,l=+b.dataset.l;
