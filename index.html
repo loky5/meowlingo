@@ -688,14 +688,18 @@ if('speechSynthesis' in window){loadV();try{speechSynthesis.onvoiceschanged=load
 // force = la persona ha toccato un altoparlante: suona anche con l'audio in pausa
 function speak(t,slow,force){
   if(!force&&!canHear())return;
+  // su iPhone non parliamo sopra un ascolto ancora aperto: aspettiamo che finisca da solo
+  if(typeof recBusy!='undefined'&&recBusy&&IOS){const b=recBusy;Promise.race([b,sleep(3000)]).then(()=>{if(recBusy===b)recBusy=null;speak(t,slow,force)});return}
   const rate=(slow?.6:.95)*S.rate;
   const en=voices.filter(v=>/^en/i.test(v.lang));
   const pref=en.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(S.accent.toLowerCase()));
   if(!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=S.accent;u.rate=rate;
     const vv=pref.length?pref:en;const v=vv.find(v=>/Samantha|Daniel|Karen|Google|Serena|Ava|Allison/.test(v.name))||vv[0];if(v)u.voice=v;
+    u.onend=u.onerror=()=>{lastTTS=Date.now()};lastTTS=Date.now()+60000;
     speechSynthesis.speak(u)}catch(e){}
 }
+let lastTTS=0;
 
 /* ---------- riconoscimento vocale (pronuncia) ---------- */
 const canHear=()=>Date.now()>(S.earOff||0);
@@ -727,29 +731,47 @@ function scoreSay(e,heard){
 }
 // su iPhone Safari spesso non manda il risultato "finale": teniamo anche quelli intermedi
 // e chiudiamo noi dopo 1,4 secondi di silenzio (o subito, se la frase è già tutta giusta)
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+// iPhone: se una sessione di ascolto viene fermata a metà (stop/abort), le successive restano "sorde"
+// finché non si chiude l'app. Quindi su iPhone non la fermiamo mai: lasciamo che finisca da sola
+// (continuous=false) e prima di ogni ascolto facciamo dire a Micio una sillaba muta, che libera l'audio.
+let recBusy=null;
+const sleep=ms=>new Promise(z=>setTimeout(z,ms));
+function primeAudio(){return new Promise(ok=>{let d=false;const f=()=>{if(!d){d=true;ok()}};
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('.');u.volume=0;u.rate=2;u.lang=S.accent;u.onend=u.onerror=()=>{lastTTS=Date.now();f()};speechSynthesis.speak(u)}catch(e){f()}
+  setTimeout(f,1500)})}
 function recognize(onPart){
-  return new Promise((res,rej)=>{
-    let r;try{r=new SR()}catch(err){return rej('unsupported')}
-    r.lang=S.accent;r.interimResults=true;r.maxAlternatives=3;r.continuous=true;
-    let latest='',alts=[],err=null,done=false,quiet=null;
-    const stop=()=>{try{r.stop()}catch(e){}};
-    r.onresult=ev=>{
+  return new Promise(async(res,rej)=>{
+    if(!SR)return rej('unsupported');
+    // ui.rec è un "telecomando": su iPhone fermare = smettere di ascoltare i risultati, non spegnere il microfono
+    const ctl={stop:()=>finish(),abort:()=>{gone=true;finish()}};ui.rec=ctl;
+    let latest='',alts=[],err=null,settled=false,gone=false,quiet=null,hard=null,r=null;
+    const finish=()=>{if(settled)return;settled=true;clearTimeout(quiet);clearTimeout(hard);if(ui.rec===ctl)ui.rec=null;
+      if(!IOS&&r){try{gone?r.abort():r.stop()}catch(e){}}
+      const got=latest?[latest,...alts]:[];if(gone)return rej('gone');
+      if(err&&err!='no-speech'&&!got.length)rej(err);else res(got)};
+    // aspetta che la sessione precedente sia davvero finita
+    if(recBusy)await Promise.race([recBusy,sleep(4000)]);
+    if(settled)return;
+    if(IOS)await primeAudio();
+    else{let wait=120;try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();wait=800}else wait=Math.max(120,Math.min(800,700-(Date.now()-lastTTS)))}catch(e){}await sleep(wait)}
+    if(settled)return;
+    try{r=new SR()}catch(e){settled=true;ui.rec=null;return rej('unsupported')}
+    r.lang=S.accent;r.interimResults=true;r.maxAlternatives=3;r.continuous=!IOS;
+    let endRes;recBusy=new Promise(z=>endRes=z);
+    r.onresult=ev=>{if(settled)return;
       let txt='',last='',longest='';alts=[];
       for(let i=0;i<ev.results.length;i++){const rs=ev.results[i],tr=(rs[0]&&rs[0].transcript||'').trim();txt+=tr+' ';last=tr||last;if(tr.length>longest.length)longest=tr;if(rs.isFinal)for(let j=1;j<rs.length;j++)alts.push(rs[j].transcript)}
       latest=txt.replace(/\s+/g,' ').trim();
       for(const x of [last,longest])if(x&&x!=latest&&!alts.includes(x))alts.unshift(x);
-      ui.recAlts=alts;const pr=onPart?onPart(latest):0;if(pr===true)return stop();
-      // finché manca buona parte della frase aspettiamo di più: nelle frasi lunghe si fanno pause
-      clearTimeout(quiet);quiet=setTimeout(stop,pr>=.8?1200:pr>=.5?2200:3000);
+      ui.recAlts=alts;const pr=onPart?onPart(latest):0;if(pr===true)return finish();
+      if(!IOS){clearTimeout(quiet);quiet=setTimeout(finish,pr>=.8?1200:pr>=.5?2200:3000)}
     };
     r.onerror=ev=>{err=ev.error||'error'};
-    r.onend=()=>{if(done)return;done=true;clearTimeout(r._t);clearTimeout(quiet);ui.rec=null;const got=latest?[latest,...alts]:[];
-      if(err&&err!='no-speech'&&!got.length)rej(err);else res(got)};
-    try{speechSynthesis.cancel()}catch(e){}
-    // piccola pausa: evita che il microfono senta la fine della voce di Micio
-    setTimeout(()=>{try{r.start()}catch(e){done=true;return rej('start')}
-      ui.rec=r;r._t=setTimeout(stop,20000)},120);
-    ui.rec=r;
+    r.onend=()=>{endRes();recBusy=null;finish()};
+    try{r.start()}catch(e){endRes();recBusy=null;settled=true;if(ui.rec===ctl)ui.rec=null;return rej('start')}
+    // rete di sicurezza: se l'iPhone non risponde più, non restiamo bloccati
+    hard=setTimeout(()=>{if(!latest&&!err)err='hang';finish()},IOS?15000:20000);
   })
 }
 
@@ -990,6 +1012,7 @@ function check(){
   result(ok,note);
 }
 const MICERR={
+  'hang':'Il microfono dell\'iPhone non risponde. Chiudi del tutto l\'app (scorri via dalla lista delle app aperte) e riaprila, poi riprova.',
   'not-allowed':'Il microfono è bloccato. Su iPhone: Impostazioni › App › Safari › Microfono › Consenti. Poi riprova.',
   'service-not-allowed':'Il riconoscimento vocale non è attivo. Su iPhone attiva Siri o Dettatura (Impostazioni › Generali › Tastiera › Abilita Dettatura). Se usi l\'app dalla schermata Home, prova ad aprirla in Safari.',
   'audio-capture':'Il microfono è occupato. Chiudi chiamate o altre app che lo usano, poi tocca di nuovo.',
@@ -1004,8 +1027,8 @@ async function doSay(e){
   let got;
   const spans=document.querySelectorAll('#tgt span');
   const onPart=t=>{if(!t)return false;heard.textContent='"'+t+'"';const r=scoreSay(e,[t,...(ui.recAlts||[])]);r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':''});return r.score>=1||(r.pass&&r.okw[r.okw.length-1])?true:r.score};
-  // su iPhone il primo avvio a volte fallisce subito dopo la voce di Micio: si riprova una volta da soli
-  const tryRec=async()=>{try{return await recognize(onPart)}catch(er){if(['aborted','audio-capture','start','error'].includes(er)){await new Promise(z=>setTimeout(z,700));if(!cur||cur.q[cur.i]!==e||ui.locked)throw 'gone';return await recognize(onPart)}throw er}};
+  // se il primo avvio fallisce subito si riprova una volta da soli
+  const tryRec=async()=>{try{return await recognize(onPart)}catch(er){if(['aborted','audio-capture','start','error'].includes(er)){await sleep(700);if(!cur||cur.q[cur.i]!==e||ui.locked)throw 'gone';return await recognize(onPart)}throw er}};
   try{got=await tryRec()}catch(err){if(err!='gone'&&cur&&cur.q[cur.i]===e){mic.classList.remove('rec');
     if(!navigator.onLine||err=='network'){offlineSay();return}
     heard.textContent=MICERR[err]||('Il microfono non è partito (codice: '+err+'). Tocca di nuovo il microfono, oppure "Non posso parlare adesso".')}return}
@@ -1188,7 +1211,7 @@ imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)
 
 /* ---------- aggiornamenti automatici ---------- */
 // quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
-const APP_VER='v17';let pendingReload=false;
+const APP_VER='v18';let pendingReload=false;
 function checkUpdate(){
   if(!navigator.onLine)return;
   fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
