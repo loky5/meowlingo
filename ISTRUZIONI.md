@@ -56,3 +56,7 @@ Nota: il repository è pubblico, quindi chiunque può vedere il codice e aprire 
 Stanno solo sul telefono (memoria del browser). Se si cancella la cronologia di Safari o si cambia telefono si perdono. In Impostazioni dell'app c'è **Salva copia** (scarica un file) e **Ripristina**: conviene farlo ogni tanto.
 
 I progressi fatti nella versione di prova su Claude non passano automaticamente in questa: si riparte da zero (si può usare "Tutto sbloccato" per saltare le unità già fatte).
+
+## I tre corsi (v23)
+In alto nella home ci sono tre schede: **Corso** (le unità A2 e B1), **1000 parole** (circa 1150 parole di base divise in 30 temi) e **Infermieri** (parole e frasi mediche, più le tre unità di dialoghi in reparto, con i progressi già fatti).
+Nei corsi di parole: "Parole nuove" (10 per volta), "Ripasso" e "Coppie". L'obiettivo di parole nuove al giorno (30 all'inizio) si cambia nelle Impostazioni.

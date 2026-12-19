@@ -158,6 +158,26 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 .fb span{font-size:16px;font-weight:600}
 .kind{font-size:14px;font-weight:800;color:var(--vio2)}
 
+/* corsi */
+.ctabs{display:flex;gap:6px;margin:12px 16px 0;background:var(--soft);padding:5px;border-radius:16px}
+.ctabs button{flex:1;min-height:44px;border-radius:12px;font-weight:800;font-size:15px;color:var(--mute);padding:4px 6px}
+.ctabs button[aria-pressed=true]{background:var(--vio);color:#fff}
+.dhero h1{font-size:clamp(24px,6.4vw,32px)}
+.vtot{margin-top:12px;font-weight:700;font-size:14px}.vtot .bar{margin-top:6px;background:rgba(255,255,255,.22)}.vtot .bar i{background:#ffcd3c}
+.vbtn svg{width:36px;height:36px;flex:none}
+.vthemes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:12px 16px 24px}
+.vth{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;min-height:64px}
+.vth.full{border-color:#2f9e6b}
+.ve{font-size:30px;line-height:1;flex:none;width:38px;text-align:center}
+.vt{flex:1;min-width:0}.vt b{display:block}.vt small{color:var(--mute);font-size:13px;font-weight:700}
+.vbar{display:block;height:7px;border-radius:9px;background:var(--soft);margin-top:5px;overflow:hidden}.vbar i{display:block;height:100%;background:var(--vio2);border-radius:9px}
+.vlist{display:grid;gap:6px}
+.vrow{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px}
+.vrow b{flex:1}.vrow span{flex:1;color:var(--mute);font-weight:700}.vrow svg{width:20px;height:20px;color:#2f9e6b;flex:none}
+.vcard{display:grid;justify-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:24px 16px;text-align:center}
+.vcard b{font-family:Fredoka,sans-serif;font-size:clamp(28px,8vw,40px);color:var(--vio2)}
+.vcard span{font-size:20px;font-weight:700;color:var(--mute)}
+
 /* done */
 #done{align-items:center;justify-content:center;padding:32px 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;gap:14px}
 #done .cat{width:170px}
@@ -282,6 +302,8 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
   </header>
 
   <main id="home">
+    <nav class="ctabs" id="ctabs" aria-label="Corsi"><button data-c="main">Corso</button><button data-c="w">1000 parole</button><button data-c="m">Infermieri</button></nav>
+    <div id="cMain">
     <section class="hero"><div class="sdeco" id="sdeco" aria-hidden="true"></div>
       <div>
         <h1>Ciao, Valeria</h1>
@@ -295,6 +317,8 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
     <button class="rev" id="revBtn"></button>
     <button class="rev spk" id="spkBtn" hidden></button>
     <div id="units"></div>
+    </div>
+    <div id="cDeck" hidden></div>
     <div class="foot"><span id="syncTxt">Progressi salvati su questo telefono (copia di sicurezza nelle impostazioni).</span><span>Meowlingo · Micio è un nome provvisorio.</span></div>
   </main>
 
@@ -417,7 +441,7 @@ s:[['Ho un colloquio di lavoro domani.','I have a job interview tomorrow.',['I h
 ['Il mio capo è in ferie.','My boss is on holiday.',['My boss is on vacation'],['on',['in','at','for']]],
 ['Devo finire entro venerdì.','I have to finish by Friday.',['I need to finish by Friday','I must finish by Friday'],['by',['until','within','for']]],
 ['Grazie per la tua risposta veloce.','Thank you for your quick reply.',['Thanks for your quick reply','Thank you for your quick answer','Thanks for your quick answer','Thank you for your fast reply','Thank you for your quick response','Thanks for your quick response'],['quick',['quickly','fastly','quicker']]]]},
-{t:'In ospedale: il paziente',d:'Infermieristica: accogliere e assistere',c:'#7a3fd0',free:1,
+{t:'In ospedale: il paziente',d:'Accogliere e assistere il paziente',c:'#7a3fd0',free:1,med:1,
 w:[['infermiera','nurse'],['paziente','patient'],['reparto','ward'],['pressione','blood pressure'],['temperatura','temperature'],['sedia a rotelle','wheelchair'],['iniezione','injection',['shot']],['allergico','allergic']],
 s:[['Buongiorno, sono la sua infermiera.','Good morning, I am your nurse.',[],['your',['you','yours','my']]],
 ['Come si sente oggi?','How are you feeling today?',['How do you feel today'],['feeling',['feel','felt','feels']]],
@@ -427,7 +451,7 @@ s:[['Buongiorno, sono la sua infermiera.','Good morning, I am your nurse.',[],['
 ['È allergico a qualche farmaco?','Are you allergic to any medicine?',['Are you allergic to any medication','Are you allergic to any medicines','Are you allergic to any medications','Are you allergic to any drugs'],['allergic',['allergy','allergies','allergical']]],
 ['Si sdrai sul letto, per favore.','Please lie down on the bed.',['Lie down on the bed please','Could you lie down on the bed please'],['lie',['lay','lying','lies']]],
 ['Prema il pulsante se ha bisogno di me.','Press the button if you need me.',['Press the call button if you need me','Push the button if you need me'],['need',['needs','needing','needed']]]]},
-{t:'Cure e dimissioni',d:'Infermieristica: farmaci, medicazioni, istruzioni',c:'#a347c9',free:1,
+{t:'Cure e dimissioni',d:'Farmaci, medicazioni, istruzioni',c:'#a347c9',free:1,med:1,
 w:[['flebo','drip',['IV']],['prelievo di sangue','blood sample',['blood test']],['ferita','wound'],['benda','bandage'],['pillola','pill',['tablet']],['a digiuno','fasting'],['dimissione','discharge'],['effetto collaterale','side effect']],
 s:[['Le faccio un prelievo di sangue.','I am going to take a blood sample.',['I will take a blood sample','I am going to take some blood','I need to take a blood sample'],['sample',['simple','example','sampling']]],
 ['Non deve mangiare dopo mezzanotte.','You must not eat after midnight.',['You must not eat anything after midnight','You can not eat after midnight','You should not eat after midnight','You should not eat anything after midnight'],['after',['before','since','until']]],
@@ -497,7 +521,7 @@ s:[['Ti dispiacerebbe chiudere la finestra?','Would you mind closing the window?
 ['Mi ha promesso che mi avrebbe chiamata.','He promised he would call me.',['He promised that he would call me','He promised to call me'],['promised',['promise','promising','promises']]],
 ['Ricordami di comprare il latte.','Remind me to buy milk.',['Remind me to buy some milk','Remind me to buy the milk'],['Remind',['Remember','Recall','Memory']]],
 ['Si è scusato per il ritardo.','He apologised for being late.',['He apologized for being late','He apologised for the delay','He apologized for the delay','He said sorry for being late'],['for',['of','to','about']]]]},
-{t:'In reparto: consegne e spiegazioni',d:'Infermieristica: spiegare, rassicurare, passare le consegne',c:'#2f4fa8',lv:'B1',free:1,
+{t:'In reparto: consegne e spiegazioni',d:'Spiegare, rassicurare, passare le consegne (B1)',c:'#2f4fa8',lv:'B1',free:1,med:1,
 w:[['consegne (cambio turno)','handover'],['turno','shift'],['parametri vitali','vital signs'],['ricoverato','admitted'],['peggiorare','to get worse'],['migliorare','to improve',['to get better']],['catetere','catheter'],['cartella clinica','medical record',['patient record','chart']]],
 s:[['Il paziente del letto quattro è stato ricoverato ieri sera.','The patient in bed four was admitted last night.',['The patient in bed 4 was admitted last night','The patient in bed four was admitted yesterday evening','The patient in bed 4 was admitted yesterday evening'],['admitted',['admit','admitting','admission']]],
 ['Ha dormito bene stanotte?','Did you sleep well last night?',[],['sleep',['slept','sleeping','sleeps']]],
@@ -515,7 +539,7 @@ const PLANS=[
 ['match','tiles','gap','say','listen','mcs','type','tiles','say','dict','mcw'],
 ['tiles','say','type','gap','listen','match','dict','say','mcs','tiles','gap'],
 ['type','dict','say','gap','type','listen','match','say','tiles','dict','type']];
-const KIND={mcw:'Nuova parola',mcs:'Capire',tiles:'Traduci',listen:'Ascolta',type:'Scrivi',match:'Abbina',gap:'Completa',dict:'Dettato',say:'Pronuncia'};
+const KIND={card:'Impara',mcw:'Nuova parola',mcs:'Capire',tiles:'Traduci',listen:'Ascolta',type:'Scrivi',match:'Abbina',gap:'Completa',dict:'Dettato',say:'Pronuncia'};
 
 /* ---------- utilità ---------- */
 const $=s=>document.querySelector(s);
@@ -538,6 +562,65 @@ UNITS.forEach((U,u)=>{
   U.S=U.s.map((x,i)=>ITEMS[u+'s'+i]={id:u+'s'+i,u,k:'s',it:x[0],en:x[1],alt:x[2]||[],gap:x[3]});
 });
 const ALLW=Object.values(ITEMS).filter(x=>x.k=='w');
+/* ---------- le prime 1000 parole: lista originale per temi ---------- */
+// [tema, emoji, 'italiano=inglese/alternativa;...']
+const VOC_RAW=[
+['Famiglia e persone','👪','madre=mother/mum/mom;padre=father/dad;genitori=parents;figlio=son;figlia=daughter;fratello=brother;sorella=sister;nonno=grandfather/grandad/grandpa;nonna=grandmother/grandma/granny;nonni=grandparents;zio=uncle;zia=aunt;cugino=cousin;nipote (figlio del fratello)=nephew;nipote (figlia del fratello)=niece;nipotino (dei nonni)=grandson;nipotina (dei nonni)=granddaughter;marito=husband;moglie=wife;famiglia=family;bambino=child/kid;bambini=children/kids;neonato=baby;ragazzo=boy;ragazza=girl;uomo=man;donna=woman;uomini=men;donne=women;persona=person;persone=people;amico=friend;fidanzato=boyfriend;fidanzata=girlfriend;vicino di casa=neighbour/neighbor;ospite=guest;gemelli=twins;adulto=adult;adolescente=teenager;suocera=mother-in-law;cognato=brother-in-law;cognome=surname/last name/family name;compleanno=birthday;matrimonio=wedding'],
+['Il corpo','🖐️','corpo=body;testa=head;faccia=face;occhio=eye;occhi=eyes;orecchio=ear;naso=nose;bocca=mouth;dente=tooth;denti=teeth;lingua (in bocca)=tongue;labbra=lips;capelli=hair;collo=neck;spalla=shoulder;braccio=arm;gomito=elbow;mano=hand;dito=finger;unghia=nail/fingernail;petto=chest;schiena=back;pancia=belly/tummy;gamba=leg;ginocchio=knee;piede=foot;piedi=feet;dito del piede=toe;pelle=skin;osso=bone;sangue=blood;cuore=heart;cervello=brain;polmoni=lungs;stomaco=stomach;gola=throat;mento=chin;guancia=cheek;fronte=forehead;sopracciglio=eyebrow;barba=beard;baffi=moustache/mustache;caviglia=ankle;polso=wrist;muscolo=muscle'],
+['Salute e ospedale','🏥','ospedale=hospital;medico=doctor;infermiere=nurse;paziente=patient;malato=ill/sick;malattia=illness/disease;dolore=pain;febbre=fever/temperature;tosse=cough;raffreddore=cold;influenza=flu;mal di testa=headache;mal di pancia=stomach ache/stomachache/tummy ache;mal di denti=toothache;ferita=wound/injury;taglio=cut;livido=bruise;medicina=medicine;pastiglia=pill/tablet;sciroppo=syrup;iniezione=injection;siringa=syringe;ago=needle;cerotto=plaster/band-aid;benda=bandage;termometro=thermometer;pressione del sangue=blood pressure;ambulanza=ambulance;pronto soccorso=emergency room/A&E;farmacia=pharmacy/chemist\'s;ricetta del medico=prescription;sedia a rotelle=wheelchair;barella=stretcher;analisi del sangue=blood test;radiografia=X-ray;allergia=allergy;sano=healthy;guarire=to get better/to recover/to heal;respirare=to breathe;vomitare=to vomit/to be sick;svenire=to faint;gonfio=swollen;appuntamento=appointment;cura=treatment'],
+['Vestiti','👕','vestiti=clothes;maglietta=T-shirt/tshirt;camicia=shirt;maglione=jumper/sweater;felpa=sweatshirt/hoodie;pantaloni=trousers/pants;jeans=jeans;gonna=skirt;vestito da donna=dress;abito da uomo=suit;giacca=jacket;cappotto=coat;impermeabile=raincoat;scarpe=shoes;stivali=boots;scarpe da ginnastica=trainers/sneakers;sandali=sandals;pantofole=slippers;calze=socks;collant=tights;mutande=underwear/pants/knickers;reggiseno=bra;pigiama=pyjamas/pajamas;cappello=hat;berretto=cap;sciarpa=scarf;guanti=gloves;cintura=belt;cravatta=tie;borsa=bag/handbag;zaino=backpack/rucksack;portafoglio=wallet;occhiali=glasses;occhiali da sole=sunglasses;orologio da polso=watch;anello=ring;collana=necklace;orecchini=earrings;tasca=pocket;bottone=button;cerniera=zip/zipper;costume da bagno=swimsuit/swimming costume;ombrello=umbrella;taglia=size'],
+['La casa','🏠','casa=house/home;appartamento=flat/apartment;stanza=room;cucina=kitchen;soggiorno=living room/lounge/sitting room;camera da letto=bedroom;bagno=bathroom;sala da pranzo=dining room;ingresso=hall/entrance;corridoio=corridor/hallway;scale=stairs;ascensore=lift/elevator;porta=door;finestra=window;muro=wall;pavimento=floor;soffitto=ceiling;tetto=roof;giardino=garden/yard;balcone=balcony;garage=garage;cantina=cellar/basement;chiave=key;campanello=doorbell/bell;riscaldamento=heating;vicinato=neighbourhood/neighborhood;affitto=rent;cancello=gate;recinto=fence'],
+['Mobili e bagno','🛋️','letto=bed;armadio=wardrobe/closet;cassetto=drawer;tavolo=table;sedia=chair;divano=sofa/couch;poltrona=armchair;scrivania=desk;libreria (mobile)=bookcase/bookshelf;scaffale=shelf;lampada=lamp;luce=light;tenda=curtain;tappeto=carpet/rug;specchio=mirror;quadro=picture/painting;cuscino=pillow/cushion;coperta=blanket;lenzuolo=sheet;doccia=shower;vasca da bagno=bath/bathtub/tub;lavandino=sink/washbasin;gabinetto=toilet;asciugamano=towel;sapone=soap;spazzolino=toothbrush;dentifricio=toothpaste;pettine=comb;spazzola=brush;shampoo=shampoo;carta igienica=toilet paper/toilet roll;asciugacapelli=hairdryer/hair dryer'],
+['Cucina e faccende','🍳','frigorifero=fridge/refrigerator;forno=oven;microonde=microwave;fornelli=cooker/stove;lavastoviglie=dishwasher;lavatrice=washing machine;pentola=pot/saucepan;padella=frying pan/pan;piatto=plate;bicchiere=glass;tazza=cup/mug;forchetta=fork;coltello=knife;cucchiaio=spoon;cucchiaino=teaspoon;ciotola=bowl;bottiglia=bottle;lattina=can/tin;scatola=box;barattolo=jar;tovagliolo=napkin/serviette;tovaglia=tablecloth;bollitore=kettle;tostapane=toaster;spugna=sponge;secchio=bucket;scopa=broom;spazzatura=rubbish/garbage/trash;pattumiera=bin/dustbin/trash can;sacchetto=bag/plastic bag;ferro da stiro=iron;aspirapolvere=vacuum cleaner/hoover;rubinetto=tap/faucet;interruttore=switch;presa elettrica=socket/plug/outlet;candela=candle;fiammiferi=matches;forbici=scissors'],
+['Cibo','🍞','cibo=food;pane=bread;burro=butter;formaggio=cheese;uovo=egg;uova=eggs;latte=milk;carne=meat;pollo=chicken;manzo=beef;carne di maiale=pork;prosciutto=ham;salsiccia=sausage;pesce=fish;riso=rice;pasta=pasta;zuppa=soup;insalata=salad;panino=sandwich/roll;farina=flour;zucchero=sugar;sale=salt;pepe=pepper;olio=oil;aceto=vinegar;miele=honey;marmellata=jam;torta=cake;biscotto=biscuit/cookie;cioccolato=chocolate;gelato=ice cream;yogurt=yogurt/yoghurt;patatine fritte=chips/fries/french fries;patatine in sacchetto=crisps/potato chips;colazione=breakfast;pranzo=lunch;cena=dinner/supper;spuntino=snack;pasto=meal;dolce (a fine pasto)=dessert/pudding;ricetta di cucina=recipe'],
+['Frutta e verdura','🍎','frutta=fruit;mela=apple;pera=pear;banana=banana;arancia=orange;limone=lemon;fragola=strawberry;uva=grapes;ciliegia=cherry;pesca=peach;albicocca=apricot;prugna=plum;anguria=watermelon;melone=melon;ananas=pineapple;noce=walnut;nocciola=hazelnut;cocco=coconut;verdura=vegetables/vegetable;patata=potato;pomodoro=tomato;carota=carrot;cipolla=onion;aglio=garlic;lattuga=lettuce;cetriolo=cucumber;peperone=pepper/bell pepper;fagioli=beans;piselli=peas;zucchina=courgette/zucchini;melanzana=aubergine/eggplant;funghi=mushrooms;cavolo=cabbage;spinaci=spinach;mais=corn/sweetcorn;zucca=pumpkin;broccoli=broccoli;sedano=celery;erbe aromatiche=herbs'],
+['Bere e mangiare fuori','☕','acqua=water;acqua frizzante=sparkling water;caffè=coffee;tè=tea;succo=juice;vino=wine;birra=beer;bibita gassata=fizzy drink/soft drink/soda;ghiaccio=ice;ristorante=restaurant;bar=café/cafe/bar;cameriere=waiter;cameriera=waitress;menù=menu;conto=bill/check;mancia=tip;prenotazione=booking/reservation;cuoco=cook/chef;affamato=hungry;assetato=thirsty;delizioso=delicious;dolce (di sapore)=sweet;salato=salty;amaro=bitter;piccante=spicy/hot;crudo=raw;cotto=cooked;fresco=fresh;fritto=fried;bollito=boiled;mangiare=to eat;bere=to drink;cucinare=to cook;assaggiare=to taste/to try;ordinare=to order;tagliare=to cut;mescolare=to mix/to stir;versare=to pour'],
+['La città','🏙️','città=city/town;paesino=village;strada=street/road;piazza=square;centro=centre/center/city centre;marciapiede=pavement/sidewalk;incrocio=crossroads/junction/intersection;semaforo=traffic lights/traffic light;strisce pedonali=zebra crossing/crosswalk/pedestrian crossing;ponte=bridge;parco=park;chiesa=church;banca=bank;ufficio postale=post office;biblioteca=library;museo=museum;cinema=cinema/movie theater;teatro=theatre/theater;albergo=hotel;stazione=station;aeroporto=airport;polizia=police;vigili del fuoco=fire brigade/fire department;municipio=town hall/city hall;fabbrica=factory;ufficio=office;edificio=building;grattacielo=skyscraper;mercato=market;supermercato=supermarket;negozio=shop/store;panetteria=bakery/baker\'s;macelleria=butcher\'s/butcher;edicola=newsagent\'s/newsstand/kiosk;parrucchiere=hairdresser\'s/hairdresser;centro commerciale=shopping centre/mall/shopping mall;parcheggio=car park/parking lot;fermata dell\'autobus=bus stop;cartello=sign'],
+['Fare acquisti','🛍️','soldi=money;prezzo=price;caro=expensive;economico=cheap;saldi=sale/sales;sconto=discount;scontrino=receipt;contanti=cash;carta di credito=credit card;moneta=coin;banconota=banknote/note/bill;resto=change;cassa=checkout/till;cliente=customer;commesso=shop assistant/sales assistant;carrello=trolley/cart;coda=queue/line;comprare=to buy;vendere=to sell;pagare=to pay;costare=to cost;spendere=to spend;risparmiare=to save;prendere in prestito=to borrow;prestare=to lend;aperto=open;chiuso=closed;regalo=present/gift;chilo=kilo/kilogram;pacco=parcel/package;lettera=letter;francobollo=stamp;busta=envelope;camerino=changing room/fitting room;provare (un vestito)=to try on'],
+['Trasporti e viaggi','🚆','macchina=car;autobus=bus;pullman=coach;treno=train;metropolitana=underground/subway/tube/metro;tram=tram;taxi=taxi/cab;bicicletta=bicycle/bike;moto=motorbike/motorcycle;camion=lorry/truck;furgone=van;aereo=plane/aeroplane/airplane;nave=ship;barca=boat;traghetto=ferry;elicottero=helicopter;biglietto=ticket;passaporto=passport;valigia=suitcase;bagagli=luggage/baggage;viaggio=journey/trip;vacanza=holiday/vacation;turista=tourist;mappa=map;autista=driver;pilota=pilot;binario=platform;volo=flight;partenza=departure;arrivo=arrival;ritardo=delay;benzina=petrol/gas/gasoline;autostrada=motorway/highway;ruota=wheel;guidare=to drive;viaggiare=to travel;partire=to leave/to depart;arrivare=to arrive;perdere (il treno)=to miss;prendere (il treno)=to catch/to take'],
+['Scuola','📚','scuola=school;classe=class/classroom;insegnante=teacher;studente=student;lezione=lesson;compiti=homework;esame=exam/test;voto=mark/grade;libro=book;quaderno=notebook/exercise book;penna=pen;matita=pencil;gomma per cancellare=rubber/eraser;righello=ruler;astuccio=pencil case;lavagna=board/blackboard/whiteboard;dizionario=dictionary;pagina=page;parola=word;frase=sentence;domanda=question;risposta=answer;errore=mistake/error;esempio=example;storia (materia)=history;geografia=geography;matematica=maths/math/mathematics;scienze=science;lingua (materia)=language;arte=art;musica=music;università=university;laurea=degree;ricreazione=break/playtime;imparare=to learn;insegnare=to teach;studiare=to study;scrivere=to write;leggere=to read;contare=to count;spiegare=to explain;ripetere=to repeat'],
+['Lavoro e mestieri','💼','lavoro=job/work;lavorare=to work;capo=boss;collega=colleague;azienda=company/firm;riunione=meeting;stipendio=salary/wage/pay;colloquio di lavoro=job interview/interview;contratto=contract;turno=shift;pensione=retirement/pension;disoccupato=unemployed;avvocato=lawyer;poliziotto=police officer/policeman;pompiere=firefighter/fireman;postino=postman/postwoman;contadino=farmer;cassiere=cashier;meccanico=mechanic;idraulico=plumber;elettricista=electrician;ingegnere=engineer;architetto=architect;dentista=dentist;farmacista=pharmacist/chemist;veterinario=vet/veterinarian;giornalista=journalist;scrittore=writer;attore=actor;cantante=singer;pittore=painter;segretaria=secretary;impiegato=office worker/clerk/employee;operaio=worker/factory worker;muratore=builder;falegname=carpenter;giardiniere=gardener;badante=carer/caregiver;ostetrica=midwife;chirurgo=surgeon'],
+['Natura e meteo','🌦️','natura=nature;sole=sun;luna=moon;stella=star;cielo=sky;nuvola=cloud;pioggia=rain;neve=snow;vento=wind;nebbia=fog;temporale=storm/thunderstorm;tuono=thunder;fulmine=lightning;arcobaleno=rainbow;tempo (meteo)=weather;caldo=hot/warm;freddo=cold;soleggiato=sunny;nuvoloso=cloudy;piovoso=rainy;ventoso=windy;mare=sea;spiaggia=beach;sabbia=sand;onda=wave;lago=lake;fiume=river;montagna=mountain;collina=hill;bosco=wood/woods/forest;albero=tree;foglia=leaf;fiore=flower;erba=grass;pietra=stone/rock;terra=ground/earth/soil;isola=island;campagna=countryside/country;campo=field;aria=air;fuoco=fire'],
+['Animali','🐱','animale=animal;cane=dog;gatto=cat;gattino=kitten;cucciolo di cane=puppy;topo=mouse;coniglio=rabbit;cavallo=horse;mucca=cow;maiale=pig;pecora=sheep;capra=goat;gallina=hen;gallo=rooster/cockerel;anatra=duck;oca=goose;uccello=bird;pesce rosso=goldfish;leone=lion;tigre=tiger;elefante=elephant;scimmia=monkey;orso=bear;lupo=wolf;volpe=fox;giraffa=giraffe;serpente=snake;rana=frog;tartaruga=tortoise/turtle;ape=bee;mosca=fly;zanzara=mosquito;farfalla=butterfly;ragno=spider;formica=ant;delfino=dolphin;balena=whale;squalo=shark;granchio=crab;pappagallo=parrot;gufo=owl;coda (di animale)=tail;zampa=paw;ala=wing;piuma=feather'],
+['Colori e forme','🎨','colore=colour/color;rosso=red;blu=blue;giallo=yellow;verde=green;arancione=orange;viola=purple;rosa=pink;marrone=brown;nero=black;bianco=white;grigio=grey/gray;azzurro=light blue;oro=gold;argento=silver;chiaro=light;scuro=dark;forma=shape;cerchio=circle;quadrato=square;triangolo=triangle;rettangolo=rectangle;linea=line;punto=dot/point;a righe=striped;a quadri=checked/checkered;a pois=spotted/polka dot;rotondo=round'],
+['Numeri','🔢','zero=zero;uno=one;due=two;tre=three;quattro=four;cinque=five;sei=six;sette=seven;otto=eight;nove=nine;dieci=ten;undici=eleven;dodici=twelve;tredici=thirteen;quattordici=fourteen;quindici=fifteen;sedici=sixteen;diciassette=seventeen;diciotto=eighteen;diciannove=nineteen;venti=twenty;trenta=thirty;quaranta=forty;cinquanta=fifty;sessanta=sixty;settanta=seventy;ottanta=eighty;novanta=ninety;cento=a hundred/one hundred/hundred;mille=a thousand/one thousand/thousand;milione=million;primo=first;secondo (in classifica)=second;terzo=third;quarto=fourth;quinto=fifth;ultimo=last;metà=half;doppio=double;numero=number'],
+['Giorni e mesi','📅','lunedì=Monday;martedì=Tuesday;mercoledì=Wednesday;giovedì=Thursday;venerdì=Friday;sabato=Saturday;domenica=Sunday;gennaio=January;febbraio=February;marzo=March;aprile=April;maggio=May;giugno=June;luglio=July;agosto=August;settembre=September;ottobre=October;novembre=November;dicembre=December;primavera=spring;estate=summer;autunno=autumn/fall;inverno=winter;stagione=season;fine settimana=weekend;calendario=calendar;data=date;Natale=Christmas;Pasqua=Easter;Capodanno=New Year\'s Day/New Year'],
+['Il tempo che passa','⏰','giorno=day;settimana=week;mese=month;anno=year;oggi=today;domani=tomorrow;ieri=yesterday;mattina=morning;pomeriggio=afternoon;sera=evening;notte=night;ora=hour;minuto=minute;secondo (di tempo)=second;mezzogiorno=midday/noon;mezzanotte=midnight;orologio da muro=clock;presto=early;tardi=late;sempre=always;mai=never;spesso=often;a volte=sometimes;di solito=usually;adesso=now;dopo=after/later/afterwards;prima=before;subito=immediately/at once/right away;poi=then;ancora (di nuovo)=again;già=already;mentre=while;secolo=century;tra poco=soon'],
+['Sport e tempo libero','⚽','sport=sport/sports;calcio=football/soccer;palla=ball;squadra=team;partita=match/game;giocatore=player;vincere=to win;perdere (una partita)=to lose;nuotare=to swim;piscina=swimming pool/pool;correre=to run;camminare=to walk;ballare=to dance;cantare=to sing;giocare=to play;palestra=gym;andare in bici=to cycle/to ride a bike;sciare=to ski;pescare=to fish/to go fishing;giocattolo=toy;gioco=game;film=film/movie;canzone=song;concerto=concert;festa=party;fotografia=photo/photograph/picture;macchina fotografica=camera;chitarra=guitar;pianoforte=piano;disegnare=to draw;dipingere=to paint;passeggiata=walk;campeggio=camping;tenda da campeggio=tent;carte da gioco=cards/playing cards;biglietto d\'ingresso=ticket'],
+['Telefono e tecnologia','📱','telefono=phone/telephone;cellulare=mobile phone/mobile/cell phone/smartphone;chiamata=call/phone call;messaggio=message/text;computer=computer;portatile=laptop;schermo=screen;tastiera=keyboard;stampante=printer;internet=internet;sito web=website;posta elettronica=email/e-mail;password=password;applicazione=app/application;caricabatterie=charger;batteria=battery;televisione=television/TV;radio=radio;giornale=newspaper;rivista=magazine;video=video;notizie=news;chiamare=to call/to phone/to ring;rispondere=to answer/to reply;mandare=to send;ricevere=to receive/to get;scaricare=to download;accendere=to turn on/to switch on;spegnere=to turn off/to switch off;indirizzo=address;numero di telefono=phone number;fotocopia=photocopy/copy'],
+['Emozioni e carattere','😊','felice=happy;triste=sad;arrabbiato=angry;stanco=tired;annoiato=bored;spaventato=scared/afraid/frightened;preoccupato=worried;nervoso=nervous;calmo=calm;sorpreso=surprised;emozionato=excited;contento=glad/pleased;imbarazzato=embarrassed;geloso=jealous;orgoglioso=proud;solo (senza nessuno)=alone/lonely;innamorato=in love;amore=love;paura=fear;gentile=kind/nice;simpatico=friendly/nice;timido=shy;divertente=funny/fun;intelligente=intelligent/clever/smart;stupido=stupid/silly;pigro=lazy;generoso=generous;educato=polite;maleducato=rude;onesto=honest;coraggioso=brave;cattivo=bad/naughty;sorriso=smile;ridere=to laugh;piangere=to cry;sorridere=to smile;abbraccio=hug;bacio=kiss'],
+['Aggettivi utili','✨','nuovo=new;vecchio=old;giovane=young;bello=beautiful/nice/lovely;brutto=ugly;buono=good;grande=big/large;piccolo=small/little;alto=tall/high;basso=short/low;lungo=long;largo=wide;stretto=narrow;pulito=clean;sporco=dirty;facile=easy;difficile=difficult/hard;veloce=fast/quick;lento=slow;pieno=full;vuoto=empty;pesante=heavy;leggero=light;forte=strong;debole=weak;ricco=rich;povero=poor;grasso=fat;magro=thin/slim;morbido=soft;duro=hard;bagnato=wet;asciutto=dry;rumoroso=noisy/loud;silenzioso=quiet/silent;vero=true;falso=false;giusto=right/correct;sbagliato=wrong;importante=important;pericoloso=dangerous;sicuro=safe;famoso=famous;pronto=ready;occupato=busy;libero=free;stesso=same;diverso=different;vicino=near/close;lontano=far'],
+['Verbi di ogni giorno 1','🏃','essere=to be;avere=to have;fare=to do/to make;andare=to go;venire=to come;dire=to say/to tell;parlare=to speak/to talk;vedere=to see;guardare=to look/to watch;sentire (con le orecchie)=to hear;ascoltare=to listen;sapere=to know;pensare=to think;volere=to want;potere=can/to be able to;dovere=must/to have to;dare=to give;prendere=to take;mettere=to put;trovare=to find;cercare=to look for/to search;usare=to use;aiutare=to help;chiedere=to ask;capire=to understand;credere=to believe;ricordare=to remember;dimenticare=to forget;aspettare=to wait;aprire=to open;chiudere=to close/to shut;cominciare=to start/to begin;finire=to finish/to end;provare=to try;cambiare=to change;mostrare=to show;portare=to bring/to carry;tenere=to keep/to hold;lasciare=to leave/to let'],
+['Verbi di ogni giorno 2','🛏️','vivere=to live;morire=to die;nascere=to be born;amare=to love;piacere=to like;odiare=to hate;preferire=to prefer;sperare=to hope;avere bisogno=to need;sembrare=to seem;diventare=to become;restare=to stay;tornare=to come back/to go back/to return;entrare=to go in/to come in/to enter;uscire=to go out/to exit;salire=to go up/to get on;scendere=to go down/to get off;sedersi=to sit down/to sit;alzarsi=to get up/to stand up;svegliarsi=to wake up;dormire=to sleep;vestirsi=to get dressed;lavare=to wash;pulire=to clean;stirare=to iron;riposare=to rest;incontrare=to meet;conoscere=to know;visitare=to visit;invitare=to invite;preparare=to prepare;fermarsi=to stop;continuare=to continue/to go on;controllare=to check;succedere=to happen;decidere=to decide;scegliere=to choose;seguire=to follow;spostare=to move'],
+['Verbi di ogni giorno 3','🔧','spingere=to push;tirare=to pull;lanciare=to throw;afferrare=to catch/to grab;cadere=to fall;rompere=to break;riparare=to fix/to repair;costruire=to build;crescere=to grow;saltare=to jump;toccare=to touch;sentire (provare)=to feel;sbagliare=to make a mistake;permettere=to allow/to let;riempire=to fill;girare=to turn;promettere=to promise;baciare=to kiss;abbracciare=to hug;sognare=to dream;condividere=to share;volare=to fly;nascondere=to hide;rubare=to steal;uccidere=to kill;sposarsi=to get married;prenotare=to book/to reserve;gridare=to shout;sussurrare=to whisper;raccontare=to tell;organizzare=to organise/to organize/to plan;arrabbiarsi=to get angry;preoccuparsi=to worry;rilassarsi=to relax;divertirsi=to have fun/to enjoy yourself;annoiarsi=to get bored;innamorarsi=to fall in love;ringraziare=to thank;scusarsi=to apologise/to apologize/to say sorry'],
+['Domande e pronomi','❓','chi=who;cosa=what;dove=where;quando=when;perché (domanda)=why;perché (risposta)=because;come=how;quanto=how much;quanti=how many;quale=which;io=I;tu=you;lui=he;lei=she;esso=it;noi=we;loro=they;mi (me)=me;lo (lui)=him;la (lei)=her;ci (noi)=us;li (loro)=them;mio=my;tuo=your;suo (di lui)=his;nostro=our;loro (di loro)=their;questo=this;quello=that;questi=these;quelli=those;qualcosa=something;qualcuno=someone/somebody;niente=nothing;nessuno=nobody/no one;tutti=everyone/everybody;tutto=everything/all;ognuno=each/everyone'],
+['Parole piccole','🔤','sì=yes;no=no;non=not;e=and;o=or;ma=but;se=if;con=with;senza=without;su=on;sotto=under/below;sopra=above/over;dentro=inside/in;fuori=outside/out;davanti a=in front of;dietro=behind;accanto a=next to/beside;tra=between;vicino a=near/next to;verso=towards/toward;molto=very/a lot/much;poco=a little/not much;troppo=too much/too;abbastanza=enough;anche=also/too;solo (soltanto)=only/just;qui=here;lì=there;forse=maybe/perhaps;ancora (non ancora)=yet/still;per favore=please;grazie=thank you/thanks;prego=you\'re welcome;scusa=sorry/excuse me;ciao=hello/hi;arrivederci=goodbye/bye;buongiorno=good morning;buonanotte=good night;benvenuto=welcome;d\'accordo=OK/okay/all right']
+];
+// parole e frasi per infermieri: [tema, emoji, 'italiano=inglese/alternativa;...', 'f' se sono frasi]
+const MED_RAW=[
+["Il reparto","🏥","reparto=ward;terapia intensiva=intensive care/ICU;sala operatoria=operating theatre/operating room;sala d'attesa=waiting room;ambulatorio=outpatient clinic/clinic;accettazione=admissions/reception;campanello di chiamata=call button/call bell;turno di notte=night shift;caposala=charge nurse/ward manager/head nurse;operatore socio-sanitario=healthcare assistant/nursing assistant;ricovero=admission;dimissione=discharge;cartella clinica=medical record/patient chart/chart;consenso informato=informed consent;giro visite=ward round/rounds;orario delle visite=visiting hours;parente=relative;guanti monouso=disposable gloves;camice del paziente=hospital gown/gown;mascherina=face mask/mask;disinfettante=disinfectant/hand sanitiser/hand sanitizer;carrello dei farmaci=medication trolley/medicine cart;isolamento=isolation;lista d'attesa=waiting list"],
+["Strumenti e procedure","💉","flebo=drip/IV drip/IV;catetere=catheter;sondino nasogastrico=nasogastric tube/NG tube;ago cannula=cannula/IV cannula;prelievo di sangue=blood sample/blood draw;garza=gauze;medicazione=dressing;punti di sutura=stitches/sutures;stetoscopio=stethoscope;misuratore di pressione=blood pressure monitor/blood pressure cuff;saturimetro=pulse oximeter/oximeter;ossigeno=oxygen;padella (per il paziente)=bedpan;pappagallo (urinale)=urinal;pannolone=incontinence pad/adult diaper;defibrillatore=defibrillator;pompa infusionale=infusion pump/IV pump;tampone=swab;campione di urine=urine sample;ecografia=ultrasound/ultrasound scan;TAC=CT scan;risonanza magnetica=MRI scan/MRI;elettrocardiogramma=ECG/EKG;ingessatura=cast/plaster cast;stampelle=crutches;deambulatore=walking frame/walker"],
+["Parametri e sintomi","🌡️","parametri vitali=vital signs/vitals;temperatura=temperature;frequenza cardiaca=heart rate;battito cardiaco=heartbeat/pulse;frequenza respiratoria=respiratory rate/breathing rate;saturazione=oxygen saturation/sats;glicemia=blood sugar/blood glucose;pressione alta=high blood pressure;pressione bassa=low blood pressure;dolore acuto=sharp pain;dolore sordo=dull pain;nausea=nausea;vertigini=dizziness;affanno=shortness of breath/breathlessness;prurito=itching/itch;eruzione cutanea=rash;gonfiore=swelling;sanguinamento=bleeding;stitichezza=constipation;diarrea=diarrhoea/diarrhea;brividi=chills/shivers;sudore=sweat;debolezza=weakness;stanchezza=fatigue/tiredness;confusione=confusion;crampo=cramp;infezione=infection;piaga da decubito=pressure sore/bedsore/pressure ulcer;disidratato=dehydrated"],
+["Farmaci e cure","💊","farmaco=medication/drug/medicine;dose=dose;compressa=tablet/pill;capsula=capsule;gocce=drops;pomata=ointment/cream;supposta=suppository;antibiotico=antibiotic;antidolorifico=painkiller;anestesia=anaesthesia/anesthesia;vaccino=vaccine;insulina=insulin;effetto collaterale=side effect;a stomaco vuoto=on an empty stomach;due volte al giorno=twice a day;ogni otto ore=every eight hours/every 8 hours;prima dei pasti=before meals;dopo i pasti=after meals;per bocca=by mouth/orally;in vena=intravenously/IV;intervento chirurgico=operation/surgery;a digiuno=nil by mouth/fasting;riabilitazione=rehabilitation/rehab;fisioterapia=physiotherapy/physical therapy;dieta=diet"],
+["Verbi dell'assistenza","🤲","misurare la pressione=to take blood pressure/to check blood pressure;misurare la febbre=to take a temperature/to take the temperature;fare un prelievo=to take blood/to take a blood sample;fare un'iniezione=to give an injection;cambiare la medicazione=to change the dressing;girare il paziente=to turn the patient;ricoverare=to admit;dimettere=to discharge;visitare un paziente=to examine a patient/to examine;prescrivere=to prescribe;somministrare=to administer/to give;monitorare=to monitor;sanguinare=to bleed;gonfiarsi=to swell;prudere=to itch;fare male=to hurt;rassicurare=to reassure;ingoiare=to swallow;tossire=to cough;starnutire=to sneeze;sdraiarsi=to lie down;piegare=to bend;lavarsi le mani=to wash your hands/to wash hands;disinfettare=to disinfect/to clean"],
+["Frasi: come sta il paziente","💬","Come si sente oggi?=How are you feeling today?/How do you feel today?;Dove le fa male?=Where does it hurt?;Da quanto tempo ha questo dolore?=How long have you had this pain?;Da uno a dieci, quanto è forte il dolore?=On a scale of one to ten, how bad is the pain?;È allergico a qualche farmaco?=Are you allergic to any medication?/Are you allergic to any medicine?;Ha dormito bene?=Did you sleep well?;Ha la nausea?=Do you feel sick?/Do you feel nauseous?;Ha mangiato qualcosa oggi?=Have you eaten anything today?/Did you eat anything today?;Ha avuto la febbre stanotte?=Did you have a fever last night?/Did you have a temperature last night?;Riesce a muovere le dita?=Can you move your fingers?;Ha bisogno di andare in bagno?=Do you need to go to the toilet?/Do you need to use the bathroom?;Ha qualche domanda?=Do you have any questions?","f"],
+["Frasi: durante le cure","🩺","Devo misurarle la pressione.=I need to take your blood pressure.;Le misuro la febbre.=I am going to take your temperature./I'll take your temperature.;Faccia un respiro profondo.=Take a deep breath.;Si sdrai sul letto, per favore.=Please lie down on the bed./Lie down on the bed, please.;Si giri sul fianco, per favore.=Please turn onto your side./Turn onto your side, please.;Sentirà un piccolo pizzico.=You will feel a small scratch./You'll feel a small scratch.;Prenda questa pastiglia con un po' d'acqua.=Take this tablet with some water.;Le cambio la medicazione.=I am going to change your dressing./I'll change your dressing.;Mi dica se le fa male.=Tell me if it hurts./Let me know if it hurts.;Non si preoccupi, è tutto normale.=Don't worry, everything is normal.;Posso aiutarla ad alzarsi?=Can I help you get up?/Can I help you to get up?;Suoni il campanello se ha bisogno.=Press the call button if you need anything./Ring the bell if you need anything.","f"],
+["Frasi: informazioni e dimissioni","📋","Il medico arriverà presto.=The doctor will be here soon./The doctor will come soon.;Non mangi e non beva dopo mezzanotte.=Don't eat or drink after midnight./Do not eat or drink after midnight.;Beva molta acqua.=Drink plenty of water./Drink lots of water.;Domani sarà dimesso.=You will be discharged tomorrow./You'll be discharged tomorrow.;Chiamo l'infermiere del turno di notte.=I'll call the night nurse./I will call the night nurse.;Le visite sono dalle tre alle sei.=Visiting hours are from three to six.;Deve restare a letto oggi.=You need to stay in bed today./You must stay in bed today.;Prenda le medicine dopo i pasti.=Take your medicine after meals./Take the medicine after meals.;Torni tra una settimana per il controllo.=Come back in a week for a check-up./Come back in one week for a check-up.;Se il dolore peggiora, chiami subito.=If the pain gets worse, call straight away./If the pain gets worse, call immediately.","f"]
+];
+
+const DECK={},DNAME={w:'Le prime 1000 parole',m:'Inglese per infermieri'};
+for(const [dk,raw] of [['w',VOC_RAW],['m',MED_RAW]])DECK[dk]=raw.map(([t,e,str,f],v)=>{const T={t,e,v,d:dk,ph:f=='f'};
+  T.W=str.split(';').map((x,i)=>{const [it,en]=x.split('='),al=en.split('/').map(z=>z.trim()),alt=al.slice(1);
+    for(const a of al)if(/^to /.test(a))alt.push(a.slice(3));const id=dk+v+'-'+i;
+    return ITEMS[id]={id,d:dk,v,k:'w',ph:T.ph,it:it.trim(),en:al[0],alt}});return T});
+const DW=dk=>DECK[dk].flatMap(T=>T.W);
+const enSet=w=>[w.en,...w.alt].map(x=>norm(x));
+// distrattori: mai una parola con lo stesso significato (es. "light" = luce e leggero)
+function vOthers(w,n,key){const ws=enSet(w),ok=x=>x!==w&&!!x.ph==!!w.ph&&x.it!=w.it&&!enSet(x).some(a=>ws.includes(a));
+  const a=shuf(DECK[w.d][w.v].W.filter(ok)),b=shuf(DW(w.d).filter(x=>x.v!=w.v&&ok(x)));
+  return [...a,...b].filter((x,i,arr)=>arr.findIndex(y=>y[key]==x[key])==i).slice(0,n)}
+function vPairs(ws,n){const out=[];for(const w of ws){if(out.length>=n)break;if(w.ph)continue;const e=enSet(w);
+  if(out.some(x=>x.it==w.it||enSet(x).some(a=>e.includes(a))))continue;out.push(w)}return out}
 
 /* ---------- icone e gattino ---------- */
 const IC={
@@ -662,7 +745,7 @@ const daysIn=(y,m)=>new Date(y,m+1,0).getDate();
 
 /* ---------- stato salvato ---------- */
 const KEY='valeria-inglese-v1';
-const fresh=()=>({v:1,total:0,days:{},streak:0,last:'',best:0,done:{},weak:{},goal:30,accent:'en-US',rate:1,lessons:0,all:false,mic:true,micOff:0,earOff:0,goalMin:15,secs:{},trophies:{},passed:{},passedU:{},t:0});
+const fresh=()=>({v:1,total:0,days:{},streak:0,last:'',best:0,done:{},weak:{},goal:30,accent:'en-US',rate:1,lessons:0,all:false,mic:true,micOff:0,earOff:0,goalMin:15,secs:{},trophies:{},passed:{},passedU:{},vk:{},vday:{},vgoal:30,vt:{},course:'main',t:0});
 let S=fresh();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v==1)S={...fresh(),...r}}catch(e){}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -677,6 +760,8 @@ const minsToday=()=>Math.floor((S.secs[today()]||0)/60);
 const streakNow=()=>(S.last==today()||S.last==dayOff(-1))?S.streak:0;
 function lvl(t){let n=1,base=0,need=100;while(t>=base+need){base+=need;n++;need+=50}return{n,into:t-base,need}}
 const lvOf=u=>UNITS[u].lv||'A2',LVS=['A2','B1'];
+const ulab=u=>UNITS[u].med?'Infermieri':lvOf(u);
+const unum=u=>UNITS.slice(0,u+1).filter(x=>!x.med==!UNITS[u].med&&(UNITS[u].med||(x.lv||'A2')==lvOf(u))).length;
 // livello superato col test: tutte le sue lezioni sono aperte, e anche l'inizio del livello successivo
 const unlocked=(u,l)=>{if(S.all||(u==0&&l==0)||(UNITS[u].free&&l==0))return true;
   if(S.passed&&S.passed[lvOf(u)])return true;
@@ -781,9 +866,9 @@ function recognize(onPart){
 }
 
 /* ---------- esercizi ---------- */
-function others(w,n,key){const a=shuf(UNITS[w.u].W.filter(x=>x!==w&&x.en!=w.en&&x.it!=w.it));const b=shuf(ALLW.filter(x=>x.u!=w.u));return [...a,...b].filter((x,i,arr)=>arr.findIndex(y=>y[key]==x[key])==i&&x[key]!=w[key]).slice(0,n)}
+function others(w,n,key){if(w.d)return vOthers(w,n,key);const a=shuf(UNITS[w.u].W.filter(x=>x!==w&&x.en!=w.en&&x.it!=w.it));const b=shuf(ALLW.filter(x=>x.u!=w.u));return [...a,...b].filter((x,i,arr)=>arr.findIndex(y=>y[key]==x[key])==i&&x[key]!=w[key]).slice(0,n)}
 function bankFor(s){const words=toks(s.en),low=words.map(w=>w.toLowerCase());
-  const pool=[...new Set(UNITS[s.u].S.filter(x=>x!==s).flatMap(x=>toks(x.en)))].filter(w=>!low.includes(w.toLowerCase()));
+  const pool=[...new Set((s.d?DECK[s.d][s.v].W:UNITS[s.u].S).filter(x=>x!==s).flatMap(x=>toks(x.en)))].filter(w=>!low.includes(w.toLowerCase()));
   return shuf(words.concat(shuf(pool).slice(0,Math.max(3,Math.min(5,9-words.length)))))}
 const MK={
   mcw:w=>Math.random()<.6?{type:'mcw',id:w.id,q:w.it,ql:'it',opts:shuf([w,...others(w,3,'en')].map(x=>x.en)),ans:w.en,say:w.en,show:w.en}
@@ -798,10 +883,10 @@ const MK={
   say:it=>({type:'say',id:it.id,q:it.it,target:it.en,acc:[it.en,...it.alt],say:it.en,show:it.en})
 };
 // con l'audio in pausa, ascolto e dettato diventano esercizi da leggere
-const noEar=x=>x.type=='listen'?MK.tiles(ITEMS[x.id]):x.type=='dict'?MK.type(ITEMS[x.id]):x;
+const noEar=x=>x.type=='mcw'&&x.ql=='au'?{...x,ql:'en'}:x.type=='listen'?MK.tiles(ITEMS[x.id]):x.type=='dict'?MK.type(ITEMS[x.id]):x;
 const adapt=q=>canHear()?q:q.map(noEar);
 // sostituto quando la pronuncia non è disponibile
-const noSay=it=>it.k=='w'?MK.mcw(it):MK.dict(it);
+const noSay=it=>it.d?VK.it(it):it.k=='w'?MK.mcw(it):MK.dict(it);
 function build(u,l){
   const U=UNITS[u],sl=[[0,4],[2,6],[4,8],[0,8]][l],sents=U.S.slice(...sl),sp=canSpeak();
   let sq=[],wq=[];const nextS=()=>{if(!sq.length)sq=shuf(sents);return sq.pop()};const nextW=()=>{if(!wq.length)wq=shuf(U.W);return wq.pop()};
@@ -818,11 +903,54 @@ function buildReview(){
   const doneU=[...new Set(Object.keys(S.done).map(k=>+k.split('-')[0]))];
   const pool=doneU.length?doneU:[0];
   while(ids.length<8){const U=UNITS[pick(pool)];const it=pick(Math.random()<.5?U.W:U.S);if(!ids.includes(it.id))ids.push(it.id)}
-  const ex=ids.slice(0,9).map((id,i)=>{const it=ITEMS[id];return it.k=='w'?MK.mcw(it):MK[['type','gap','tiles','listen','dict','mcs'][i%6]](it)});
+  const ex=ids.slice(0,9).map((id,i)=>{const it=ITEMS[id];return it.d?VK[pick(['en','it'])](it):it.k=='w'?MK.mcw(it):MK[['type','gap','tiles','listen','dict','mcs'][i%6]](it)});
   const ws=ids.map(id=>ITEMS[id]).filter(x=>x.k=='w');
   const mw=ws.length>=4?ws.slice(0,5):shuf(UNITS[pool[0]].W).slice(0,5);
   ex.splice(3,0,MK.match(mw));return adapt(ex);
 }
+
+/* ---------- lezioni dei corsi di parole ---------- */
+const shw=w=>w.en+' = '+w.it;
+const VK={
+  card:w=>({type:'card',id:w.id,q:w.en,it:w.it,say:w.en,show:shw(w)}),
+  it:w=>({type:'mcw',kind:w.ph?'Traduci':'Scegli',id:w.id,q:w.it,ql:'it',opts:shuf([w,...others(w,3,'en')].map(x=>x.en)),ans:w.en,say:w.en,show:shw(w)}),
+  en:w=>({type:'mcw',kind:w.ph?'Capire':'Scegli',id:w.id,q:w.en,ql:'en',opts:shuf([w,...others(w,3,'it')].map(x=>x.it)),ans:w.it,say:w.en,show:shw(w)}),
+  au:w=>({...VK.en(w),ql:'au',kind:'Ascolta'}),
+  type:w=>w.ph?{...MK.tiles(w),show:shw(w)}:{type:'type',id:w.id,q:w.it,acc:[w.en,...w.alt],say:w.en,show:shw(w)},
+  say:w=>({...MK.say(w),show:shw(w)})
+};
+const vLearned=dk=>DW(dk).filter(w=>S.vk[w.id]).length;
+const vToday=()=>S.vday[today()]||0;
+// le prossime parole da imparare: dal tema scelto in avanti, 10 parole (5 frasi)
+function vNext(dk){const D=DECK[dk];let t=(S.vt||{})[dk]||0;if(!D[t])t=0;const order=[...D.slice(t),...D.slice(0,t)],out=[];
+  for(const T of order){const rest=T.W.filter(w=>!S.vk[w.id]);if(!rest.length)continue;
+    if(out.length&&(!!out[0].ph!=T.ph))break;const size=T.ph?5:10;
+    for(const w of rest){out.push(w);if(out.length>=size)return out}
+    if(out.length>=size/2)return out}
+  return out}
+function buildNew(ws){const sp=canSpeak(),q=[];
+  if(ws[0].ph){ws.forEach(w=>q.push(VK.card(w)));shuf(ws).forEach(w=>q.push(VK.en(w)));shuf(ws).forEach(w=>q.push(VK.type(w)));
+    shuf(ws).slice(0,2).forEach(w=>q.push(VK.au(w)));if(sp)shuf(ws).slice(0,2).forEach(w=>q.push(VK.say(w)));return adapt(q)}
+  const part=P=>{if(!P.length)return;P.forEach(w=>q.push(VK.card(w)));const m=vPairs(shuf(P),5);if(m.length>=3)q.push(MK.match(m));
+    shuf(P).slice(0,2).forEach(w=>q.push(VK.en(w)));q.push(VK.au(pick(P)))};
+  part(ws.slice(0,5));part(ws.slice(5));
+  const m=shuf(ws);m.slice(0,2).forEach(w=>q.push(VK.type(w)));if(sp)m.slice(2,4).forEach(w=>q.push(VK.say(w)));m.slice(4,6).forEach(w=>q.push(VK.it(w)));
+  const mm=vPairs(shuf(ws),5);if(mm.length>=4)q.push(MK.match(mm));return adapt(q)}
+// ripasso: prima le parole sbagliate, poi le altre già imparate
+function buildVRev(L){const sp=canSpeak(),weakW=shuf(L.filter(w=>S.weak[w.id])),rest=shuf(L.filter(w=>!S.weak[w.id]));
+  const ws=[...weakW,...rest].slice(0,12),KW=['en','it','au','type','say','it','en','type','au','say','en','it'],KP=['en','type','au','it','say','type'];
+  const q=ws.map((w,i)=>{let k=(w.ph?KP:KW)[i%(w.ph?KP:KW).length];if(k=='say'&&!sp)k='it';return VK[k](w)});
+  const mw=vPairs(shuf(L),5);if(mw.length>=3)q.splice(4,0,MK.match(mw));
+  const mw2=vPairs(shuf(L),5);if(mw2.length>=3&&q.length>8)q.push(MK.match(mw2));return adapt(q)}
+// coppie: 4 giri da 5 coppie
+function buildPairs(L){const q=[];let pool=shuf(L);
+  for(let r=0;r<4;r++){let p=vPairs(pool,5);if(p.length<5){pool=shuf(L);p=vPairs(pool,5)}if(p.length<3)break;pool=pool.filter(w=>!p.includes(w));q.push(MK.match(p))}
+  return q}
+function vStart(dk,kind,v){const learned=DW(dk).filter(w=>S.vk[w.id]),T=v!=null?DECK[dk][v]:null;let q,ws;
+  if(kind=='new'){ws=vNext(dk);if(!ws.length)return toast('Hai visto tutte le parole di questo corso! Continua con ripasso e coppie.');q=buildNew(ws)}
+  else if(kind=='rev'){const L=T?T.W.filter(w=>S.vk[w.id]):learned;if(L.length<4)return toast('Impara prima qualche parola nuova: il ripasso usa quelle che conosci.');q=buildVRev(L)}
+  else{const L=learned.filter(w=>!w.ph);q=buildPairs(L.length>=10?L:DECK[dk][0].W)}
+  cur={rev:1,voc:kind,dk,vws:ws,q,i:0,ok:0,err:0,cards:0,t0:Date.now()};cur.n=q.length;show('lesson');renderEx()}
 
 /* ---------- sfondo stagionale ---------- */
 // inverno dic-feb, primavera mar-mag, estate giu-ago, autunno set-nov (per provarle: ?stagione=estate)
@@ -885,6 +1013,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 function renderHome(){
   season();
   if(pendingReload){pendingReload=false;location.reload();return}
+  renderCourse();
   const st=streakNow(),L=lvl(S.total),td=minsToday(),g=S.goalMin,won=!!S.trophies[today()],mk=today().slice(0,7),nt=Object.keys(S.trophies).filter(k=>k.startsWith(mk)).length;
   $('#cStreak').innerHTML=(st?IC.flame:IC.flameOff)+'<span>'+st+'</span>';
   $('#cXp').innerHTML=IC.bolt+'<span>'+S.total+'</span>';
@@ -906,28 +1035,30 @@ function renderHome(){
   const sb=$('#spkBtn');sb.hidden=!SR||S.mic===false;
   sb.innerHTML=IC.micBadge+'<span><b>Pronuncia</b><small>'+(canSpeak()?'Leggi ad alta voce 8 frasi e parole':'In pausa per un\'ora: tocca per riattivarla')+'</small></span>';
   let first=true;
-  $('#units').innerHTML=UNITS.map((U,u)=>{
+  const UL=UNITS.map((U,u)=>[U,u]).filter(([U])=>!U.med==(S.course!='m'));
+  const uh=UL.map(([U,u],k)=>{
     const n=[0,1,2,3].filter(l=>S.done[u+'-'+l]).length;
     const nodes=[0,1,2,3].map(l=>{const k=u+'-'+l,dn=S.done[k],op=unlocked(u,l),now=op&&!dn&&first;if(now)first=false;
       const off=[0,60,0,-60][l];
       return '<div class="node '+(op?'':'lock ')+(now?'now':'')+'" style="transform:translateX('+off+'px)">'+(now?'<span class="tip">Inizia</span>':'')+
-      '<button data-u="'+u+'" data-l="'+l+'" style="'+(op?'background:'+U.c:'')+'" aria-label="'+esc((U.lv||'A2')+', unità '+UNITS.slice(0,u+1).filter(x=>(x.lv||'A2')==(U.lv||'A2')).length+', '+LESSONS[l]+(dn?', completata':op?'':', bloccata'))+'">'+(dn?IC.check:op?(l==3?IC.trophy:IC.play):IC.lock)+'</button><span class="lab">'+LESSONS[l]+'</span></div>'}).join('');
-    const lv=U.lv||'A2',num=UNITS.slice(0,u+1).filter(x=>(x.lv||'A2')==lv).length;
-    const prevLv=LVS[LVS.indexOf(lv)-1],canTest=num==1&&prevLv&&!S.passed[prevLv];
-    const head=num==1?'<h2 class="lvhead"><span>Livello '+lv+'</span><small>'+(lv=='A2'?'Elementare':'Intermedio')+'</small></h2>'+
+      '<button data-u="'+u+'" data-l="'+l+'" style="'+(op?'background:'+U.c:'')+'" aria-label="'+esc(ulab(u)+', unità '+unum(u)+', '+LESSONS[l]+(dn?', completata':op?'':', bloccata'))+'">'+(dn?IC.check:op?(l==3?IC.trophy:IC.play):IC.lock)+'</button><span class="lab">'+LESSONS[l]+'</span></div>'}).join('');
+    const lv=ulab(u),num=unum(u);
+    const prevLv=LVS[LVS.indexOf(lv)-1],canTest=!U.med&&num==1&&prevLv&&!S.passed[prevLv];
+    const head=U.med?(num==1?'<h2 class="lvhead"><span>Dialoghi in reparto</span><small>Frasi ed esercizi completi</small></h2>':''):num==1?'<h2 class="lvhead"><span>Livello '+lv+'</span><small>'+(lv=='A2'?'Elementare':'Intermedio')+'</small></h2>'+
       (canTest?'<button class="lvtest" data-test="'+prevLv+'">'+cat('idle')+'<span><b>Conosci già l\'inglese '+prevLv+'?</b><small>Fai il test di 20 domande e salta al '+lv+'</small></span></button>':'')+
       (prevLv&&S.passed[prevLv]?'<p class="lvok">Test '+prevLv+' superato: tutte le lezioni '+prevLv+' sono aperte.</p>':''):'';
-    return head+'<section class="unit"><div class="uhead" style="background:'+U.c+'"><div><span class="n">'+lv+' · Unità '+num+'</span><h2>'+esc(U.t)+'</h2><p>'+esc(U.d)+'</p></div>'+(n==4?'<span class="crown">Completata</span>':'<span class="crown">'+n+'/4</span>')+'</div>'+(u>0&&!S.all&&!unlocked(u,0)&&unlocked(u-1,0)?'<button class="utest" data-test="u'+(u-1)+'">'+IC.bolt+'<span>Salta qui: test sull\'unità precedente</span></button>':'')+'<div class="path">'+nodes+'<div class="pcat '+(u%2?'r':'l')+'" style="animation-delay:'+(u%3)*.7+'s">'+pathCat(u)+(u%3==1?'<span class="miao">'+['Miao!','Brava!','Dai!','Purr…'][u%4]+'</span>':'')+'</div></div></section>'+(u<UNITS.length-1?'<div class="paws" aria-hidden="true">'+PAW+PAW+PAW+PAW+'</div>':'')}).join('');
+    return head+'<section class="unit"><div class="uhead" style="background:'+U.c+'"><div><span class="n">'+lv+' · Unità '+num+'</span><h2>'+esc(U.t)+'</h2><p>'+esc(U.d)+'</p></div>'+(n==4?'<span class="crown">Completata</span>':'<span class="crown">'+n+'/4</span>')+'</div>'+(u>0&&!S.all&&!unlocked(u,0)&&unlocked(u-1,0)?'<button class="utest" data-test="u'+(u-1)+'">'+IC.bolt+'<span>Salta qui: test sull\'unità precedente</span></button>':'')+'<div class="path">'+nodes+'<div class="pcat '+(u%2?'r':'l')+'" style="animation-delay:'+(u%3)*.7+'s">'+pathCat(u)+(u%3==1?'<span class="miao">'+['Miao!','Brava!','Dai!','Purr…'][u%4]+'</span>':'')+'</div></div></section>'+(k<UL.length-1?'<div class="paws" aria-hidden="true">'+PAW+PAW+PAW+PAW+'</div>':'')}).join('');
+  (S.course=='m'?$('#mUnits'):$('#units')).innerHTML=uh;
   show('home');
 }
-$('#units').addEventListener('click',e=>{const tb=e.target.closest('button[data-test]');if(tb){testIntro(tb.dataset.test);return}
+$('#home').addEventListener('click',e=>{if(e.target.closest('#cDeck .vbtn,#cDeck .vth,#ctabs'))return;const tb=e.target.closest('button[data-test]');if(tb){testIntro(tb.dataset.test);return}
   const b=e.target.closest('button[data-u]');if(!b)return;const u=+b.dataset.u,l=+b.dataset.l;
   if(!unlocked(u,l))return toast('Completa prima la lezione precedente (o sblocca tutto nelle impostazioni).');start(u,l)});
 $('#revBtn').addEventListener('click',()=>{cur={rev:1,q:buildReview(),i:0,ok:0,err:0,t0:Date.now()};cur.n=cur.q.length;show('lesson');renderEx()});
 $('#spkBtn').addEventListener('click',()=>{if(!canSpeak()){S.micOff=0;save()}cur={rev:1,spk:1,q:buildSpeak(),i:0,ok:0,err:0,t0:Date.now()};cur.n=cur.q.length;show('lesson');renderEx()});
 // test per saltare un livello: 20 domande prese da tutto il livello, senza ripetizioni degli errori
 const PASS=.8;
-const uName=n=>(UNITS[n].lv||'A2')+' · Unità '+UNITS.slice(0,n+1).filter(x=>(x.lv||'A2')==(UNITS[n].lv||'A2')).length;
+const uName=n=>ulab(n)+' · Unità '+unum(n);
 function testIntro(lv){
   if(lv[0]=='u'){const n=+lv.slice(1);
     modal('<div style="display:flex;gap:12px;align-items:center"><div style="width:70px;flex:none">'+cat('idle')+'</div><h3>Test: '+esc(UNITS[n].t)+'</h3></div>'+
@@ -942,7 +1073,7 @@ function testIntro(lv){
 function buildTest(lv){
   if(lv[0]=='u'){const U=UNITS[+lv.slice(1)],ss=shuf(U.S),ws=shuf(U.W);
     const q=['type','tiles','gap','mcs','listen','dict','gap','tiles'].map((t,i)=>MK[t](ss[i]));q.splice(2,0,MK.mcw(ws[0]));q.splice(7,0,MK.mcw(ws[1]));return adapt(q)}
-  const us=UNITS.filter(U=>(U.lv||'A2')==lv),sents=shuf(us.flatMap(U=>U.S)),words=shuf(us.flatMap(U=>U.W));
+  const us=UNITS.filter(U=>!U.med&&(U.lv||'A2')==lv),sents=shuf(us.flatMap(U=>U.S)),words=shuf(us.flatMap(U=>U.W));
   const T=['type','tiles','gap','mcs','listen','dict','type','gap','tiles','mcs','dict','type','gap','tiles','listen','mcs'];
   const q=T.map((t,i)=>MK[t](sents[i]));
   [2,7,12,17].forEach((pos,i)=>q.splice(pos,0,MK.mcw(words[i])));
@@ -963,8 +1094,10 @@ function renderEx(){
   $('#lBar').style.width=prog()+'%';
   const f=$('#lFoot');f.className='lfoot';$('#fb').hidden=true;const go=$('#go');go.textContent='Controlla';go.className='btn';go.disabled=true;go.hidden=e.type=='match'||e.type=='say';
   const earSkip='<button class="skip" id="skipEar">Non posso ascoltare adesso</button>';
-  let h='<span class="kind">'+KIND[e.type]+(e.re?' · di nuovo':'')+'</span>';
-  if(e.type=='mcw') h+='<h2>'+(e.ql=='it'?'Come si dice in inglese?':'Cosa significa?')+'</h2>'+prompt(e.ql=='en'?sayBtn(e.say)+esc(e.q):esc(e.q))+optsUI(e.opts);
+  let h='<span class="kind">'+(e.kind||KIND[e.type])+(e.re?' · di nuovo':'')+'</span>';
+  if(e.type=='card') h+='<h2>Nuova '+(e.q.includes(' ')&&/[.?!]$/.test(e.q)?'frase':'parola')+'</h2><div class="vcard">'+sayBtn(e.say,1)+'<b lang="en">'+esc(e.q)+'</b><span>'+esc(e.it)+'</span></div>';
+  else if(e.type=='mcw'&&e.ql=='au') h+='<h2>Ascolta: cosa significa?</h2><div class="listen">'+sayBtn(e.say,1)+'<button class="say slow" data-say="'+esc(e.say)+'" data-slow="1" aria-label="Ascolta lentamente">Lento</button></div>'+optsUI(e.opts)+earSkip;
+  else if(e.type=='mcw') h+='<h2>'+(e.ql=='it'?'Come si dice in inglese?':'Cosa significa?')+'</h2>'+prompt(e.ql=='en'?sayBtn(e.say)+esc(e.q):esc(e.q))+optsUI(e.opts);
   else if(e.type=='mcs') h+='<h2>Cosa vuol dire questa frase?</h2>'+prompt(sayBtn(e.say)+esc(e.q))+optsUI(e.opts);
   else if(e.type=='tiles') h+='<h2>Traduci questa frase</h2>'+prompt(esc(e.q))+tilesUI(e);
   else if(e.type=='listen') h+='<h2>Ascolta e componi la frase</h2><div class="listen">'+sayBtn(e.say,1)+'<button class="say slow" data-say="'+esc(e.say)+'" data-slow="1" aria-label="Ascolta lentamente">Lento</button></div>'+tilesUI(e)+earSkip;
@@ -977,8 +1110,8 @@ function renderEx(){
     h+='<h2>Leggi ad alta voce</h2>'+prompt(sayBtn(e.say)+'<span class="target" id="tgt" lang="en">'+e.target.split(/\s+/).map(w=>'<span>'+esc(w)+'</span>').join(' ')+'</span><small>'+esc(e.q)+'</small>')+
       (micDeaf?kbUI():'<div class="micwrap"><button class="mic" id="mic" aria-label="Tocca e parla">'+IC.mic+'</button><p class="heard" id="heard" aria-live="polite">Ascolta Micio, poi tocca il microfono e ripeti.</p>'+(IOS?'<button class="kblink" id="kbSay">Usa il dettato della tastiera</button>':'')+'</div>')+
       '<button class="skip" id="skipSay">Non posso parlare adesso</button>'}
-  $('#lBody').innerHTML=h;anim($('#lBody'),'slidein');if(e.type=='say'&&micDeaf)go.hidden=false;
-  if(e.type=='listen'||e.type=='dict'||(e.type=='mcw'&&e.ql=='en')||e.type=='mcs'||e.type=='say')speak(e.say);
+  $('#lBody').innerHTML=h;anim($('#lBody'),'slidein');if(e.type=='say'&&micDeaf)go.hidden=false;if(e.type=='card'){go.disabled=false;go.textContent='Ho capito'}
+  if(e.type=='listen'||e.type=='dict'||e.type=='card'||(e.type=='mcw'&&(e.ql=='en'||e.ql=='au'))||e.type=='mcs'||e.type=='say')speak(e.say);
   const inp=$('#inp');if(inp){kbVal(inp);inp.addEventListener('input',()=>{go.disabled=!inp.value.trim()});inp.addEventListener('keydown',ev=>{if(ev.key=='Enter'){ev.preventDefault();if(!go.disabled)go.click()}});
     // apriamo subito la tastiera (su iPhone funziona solo dentro il tocco, quindi senza ritardo)
     try{inp.focus({preventScroll:true})}catch(_){}}
@@ -1104,20 +1237,21 @@ function result(ok,note){
   if($('#inp'))$('#inp').readOnly=true;
   try{go.focus({preventScroll:true})}catch(_){}
 }
-$('#go').addEventListener('click',()=>{if(!ui.locked)return check();addTime();ui.locked=false;cur.i++;if(cur.i>=cur.q.length)finish();else renderEx()});
+$('#go').addEventListener('click',()=>{if(!ui.locked){if(cur.q[cur.i].type!='card')return check();cur.ok++;cur.cards++}addTime();ui.locked=false;cur.i++;if(cur.i>=cur.q.length)finish();else renderEx()});
 
 function finish(){
   if(cur.test)return finishTest();
-  const c=cur,secs=Math.round((Date.now()-c.t0)/1000),acc=Math.round(c.ok/Math.max(1,c.ok+c.err)*100);
+  const c=cur,secs=Math.round((Date.now()-c.t0)/1000),good=c.ok-(c.cards||0),acc=Math.round(good/Math.max(1,good+c.err)*100);
   const xp=10+(c.err==0?5:0)+(c.l==3?5:0);
   const t=today(),before=S.days[t]||0;
   if(S.last!=t){S.streak=S.last==dayOff(-1)?S.streak+1:1;S.last=t;S.best=Math.max(S.best,S.streak)}
   const lv0=lvl(S.total).n;S.total+=xp;S.days[t]=before+xp;S.lessons++;
+  let vmsg='';if(c.voc=='new'){let n=0;for(const w of c.vws)if(!S.vk[w.id]){S.vk[w.id]=t;n++}const b4=S.vday[t]||0;S.vday[t]=b4+n;vmsg=b4<S.vgoal&&b4+n>=S.vgoal?'Obiettivo raggiunto: '+(b4+n)+' parole nuove oggi!':'Parole nuove oggi: '+(b4+n)+' di '+S.vgoal+'.'}
   if(!c.rev)S.done[c.u+'-'+c.l]=Math.max(S.done[c.u+'-'+c.l]||0,c.err==0?3:acc>=80?2:1);
   save();
   const lv1=lvl(S.total).n,tro=!!c.trophy;
-  const lines=[];if(lv1>lv0)lines.push('Sei passata al livello '+lv1+'!');if(!tro&&!S.trophies[t])lines.push('Oggi: '+minsToday()+' di '+S.goalMin+' minuti.');if(c.err==0)lines.push('Nessun errore: +5 XP bonus.');
-  $('#done').innerHTML=(tro?sticker(dayStk(t),'tbig')+'<h1>Nuovo sticker!</h1><p style="margin:0;font-weight:700">'+esc(stickerName(dayStk(t)))+' · '+S.goalMin+' minuti di inglese oggi.</p><h2 style="font-size:22px">':'<div class="cat bob">'+cat('happy')+'</div><h1>')+(c.spk?'Pronuncia fatta!':c.rev?'Ripasso fatto!':'Lezione completata!')+(tro?'</h2>':'</h1>')+'<p style="margin:0;font-weight:700">'+esc(lines.join(' ')||'Micio è fiero di te.')+'</p>'+
+  const lines=[];if(lv1>lv0)lines.push('Sei passata al livello '+lv1+'!');if(!tro&&!S.trophies[t])lines.push('Oggi: '+minsToday()+' di '+S.goalMin+' minuti.');if(c.err==0)lines.push('Nessun errore: +5 XP bonus.');if(vmsg)lines.unshift(vmsg);
+  $('#done').innerHTML=(tro?sticker(dayStk(t),'tbig')+'<h1>Nuovo sticker!</h1><p style="margin:0;font-weight:700">'+esc(stickerName(dayStk(t)))+' · '+S.goalMin+' minuti di inglese oggi.</p><h2 style="font-size:22px">':'<div class="cat bob">'+cat('happy')+'</div><h1>')+(c.voc=='new'?(c.vws[0].ph?'Frasi nuove imparate!':'Parole nuove imparate!'):c.voc=='pairs'?'Coppie fatte!':c.voc?'Ripasso fatto!':c.spk?'Pronuncia fatta!':c.rev?'Ripasso fatto!':'Lezione completata!')+(tro?'</h2>':'</h1>')+'<p style="margin:0;font-weight:700">'+esc(lines.join(' ')||'Micio è fiero di te.')+'</p>'+
     '<div class="stats"><div class="stat"><small>XP</small><b>+'+xp+'</b></div><div class="stat"><small>Precisione</small><b>'+acc+'%</b></div><div class="stat"><small>Serie</small><b>'+S.streak+'</b></div></div>'+
     '<p style="margin:0;color:var(--mute)">Tempo: '+Math.floor(secs/60)+':'+pad(secs%60)+'</p><button class="btn" id="back">Continua</button>';
   cur=null;show('done');$('#back').addEventListener('click',renderHome);
@@ -1152,6 +1286,38 @@ function finishUnitTest(){
   $('#back').addEventListener('click',()=>{renderHome();if(pass&&nx){const el=document.querySelector('#units button[data-u="'+(n+1)+'"]');if(el){el.closest('.unit').scrollIntoView({block:'start'});scrollBy(0,-70)}}});
 }
 
+/* ---------- i tre corsi ---------- */
+const BOOK='<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#6b3bd6"/><path d="M9 11.5c3-1.4 6-1.2 9 .8 3-2 6-2.2 9-.8V26c-3-1.4-6-1.2-9 .8-3-2-6-2.2-9-.8z" fill="#fff"/><path d="M18 12.3v14.5" stroke="#6b3bd6" stroke-width="1.6"/></svg>';
+const PAIRS='<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#c04fb8"/><rect x="7.5" y="10" width="9" height="7" rx="2" fill="#fff"/><rect x="19.5" y="19" width="9" height="7" rx="2" fill="#fff"/><path d="M16.5 13.5h3.5v9h-0.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+const NEWW='<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#2f9e6b"/><path d="M18 10v16M10 18h16" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>';
+function renderCourse(){
+  const c=S.course||'main';
+  for(const b of document.querySelectorAll('#ctabs button'))b.setAttribute('aria-pressed',b.dataset.c==c);
+  $('#cMain').hidden=c!='main';$('#cDeck').hidden=c=='main';
+  if(c=='main')return;
+  const D=DECK[c],all=DW(c),L=vLearned(c),td=vToday(),g=S.vgoal,won=td>=g,p=Math.min(1,td/g),C=2*Math.PI*22,nx=vNext(c);
+  const ring='<svg class="ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="7"/><circle cx="27" cy="27" r="22" fill="none" stroke="#ffcd3c" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(C*p)+' '+C+'" transform="rotate(-90 27 27)"/></svg>';
+  const btn=(k,ic,t,sub)=>'<button class="rev vbtn" data-vs="'+k+'">'+ic+'<span><b>'+t+'</b><small>'+esc(sub)+'</small></span></button>';
+  const nxT=nx.length?D[nx[0].v].t:'';
+  $('#cDeck').innerHTML='<section class="hero dhero"><div><h1>'+esc(DNAME[c])+'</h1><p>'+(c=='w'?'Le parole di base dell\'inglese, divise per tema.':'Parole e frasi per il lavoro in reparto, con il paziente.')+'</p>'+
+    '<div class="goal">'+ring+'<div><b>'+(won?'Fatto! '+td+' parole':td+' / '+g+' parole')+'</b><small>Parole nuove di oggi</small></div></div>'+
+    '<div class="vtot"><span>Imparate: '+L+' su '+all.length+'</span><div class="bar"><i style="width:'+(L/all.length*100)+'%"></i></div></div></div><div><div class="cat bob">'+cat(won?'happy':'idle')+'</div></div></section>'+
+    btn('new',NEWW,nx.length?(nx[0].ph?'Frasi nuove':'Parole nuove'):'Tutto imparato!',nx.length?nx.length+(nx[0].ph?' frasi':' parole')+' · '+nxT:'Hai visto tutto: ora ripasso e coppie')+
+    btn('rev',IC.refresh,'Ripasso',L>=4?'Esercizi misti sulle '+L+' parole che hai imparato'+(c=='w'?'':' (e frasi)'):'Si apre dopo le prime parole nuove')+
+    btn('pairs',PAIRS,'Coppie','Abbina inglese e italiano: 4 giri da 5 coppie')+
+    '<h2 class="lvhead"><span>Temi</span><small>Tocca un tema per vedere le parole</small></h2><div class="vthemes">'+
+    D.map(T=>{const n=T.W.filter(w=>S.vk[w.id]).length;return '<button class="vth'+(n==T.W.length?' full':'')+'" data-v="'+T.v+'"><span class="ve" aria-hidden="true">'+T.e+'</span><span class="vt"><b>'+esc(T.t)+'</b><small>'+n+' / '+T.W.length+(T.ph?' frasi':' parole')+'</small><i class="vbar"><i style="width:'+(n/T.W.length*100)+'%"></i></i></span></button>'}).join('')+'</div>'+
+    (c=='m'?'<div id="mUnits"></div>':'');
+}
+$('#ctabs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;S.course=b.dataset.c;save();renderHome();scrollTo(0,0)});
+$('#cDeck').addEventListener('click',e=>{const c=S.course;
+  const b=e.target.closest('.vbtn');if(b){vStart(c,b.dataset.vs);return}
+  const t=e.target.closest('.vth');if(t)vTheme(c,+t.dataset.v)});
+function vTheme(dk,v){const T=DECK[dk][v],n=T.W.filter(w=>S.vk[w.id]).length,full=n==T.W.length;
+  modal('<h3>'+T.e+' '+esc(T.t)+'</h3><p>'+n+' di '+T.W.length+(T.ph?' frasi':' parole')+' imparate. Tocca una riga per sentirla in inglese.</p><div class="vlist">'+
+    T.W.map(w=>'<button class="vrow'+(S.vk[w.id]?' ok':'')+'" data-sayw="'+esc(w.en)+'"><b lang="en">'+esc(w.en)+'</b><span>'+esc(w.it)+'</span>'+(S.vk[w.id]?IC.check:'')+'</button>').join('')+
+    '</div><div class="two"><button class="btn ghost" id="vClose">Chiudi</button><button class="btn" id="vStudy" data-d="'+dk+'" data-v="'+v+'">'+(full?'Ripassa questo tema':'Impara questo tema')+'</button></div>')}
+
 /* ---------- finestre ---------- */
 function modal(html){$('#sheet').innerHTML=html;$('#modal').hidden=false}
 const closeM=()=>$('#modal').hidden=true;
@@ -1162,6 +1328,7 @@ function settings(){
   const seg=(id,vals,cur)=>'<div class="seg" id="'+id+'">'+vals.map(v=>'<button data-v="'+v[0]+'" aria-pressed="'+(String(v[0])==String(cur))+'">'+v[1]+'</button>').join('')+'</div>';
   modal('<h3>Impostazioni</h3>'+
   '<div><label>Obiettivo giornaliero</label>'+seg('sGoal',[[5,'5 min'],[10,'10 min'],[15,'15 min'],[20,'20 min'],[30,'30 min']],S.goalMin)+'</div>'+
+  '<div><label>Parole nuove al giorno (1000 parole e Infermieri)</label>'+seg('sVGoal',[[10,'10'],[20,'20'],[30,'30'],[40,'40'],[50,'50']],S.vgoal)+'</div>'+
   '<div><label>Accento della voce</label>'+seg('sAcc',[['en-US','Americano'],['en-GB','Britannico']],S.accent)+'</div>'+
   '<div><label>Velocità della voce</label>'+seg('sRate',[[1,'Normale'],[.8,'Più lenta']],S.rate)+'</div>'+
   '<div><label>Percorso</label>'+seg('sAll',[[0,'Un passo alla volta'],[1,'Tutto sbloccato']],S.all?1:0)+'</div>'+
@@ -1202,6 +1369,9 @@ function yearSummary(y){
 $('#trophyCount').addEventListener('click',()=>{const d=new Date();album(d.getFullYear(),d.getMonth())});
 $('#sheet').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const id=b.id,p=b.parentElement.id;
+  if(b.dataset.sayw){speak(b.dataset.sayw,false,true);return}
+  if(id=='vClose'){closeM();return}
+  if(id=='vStudy'){const dk=b.dataset.d,v=+b.dataset.v,T=DECK[dk][v];closeM();if(T.W.every(w=>S.vk[w.id]))vStart(dk,'rev',v);else{S.vt={...S.vt,[dk]:v};save();vStart(dk,'new')}return}
   if(id=='mNo'||id=='mClose'){closeM();if(id=='mClose')renderHome();return}
   if(id=='mYes'){if(ui.rec){try{ui.rec.abort()}catch(_){}}addTime();const tr=cur&&cur.trophy;closeM();cur=null;renderHome();if(tr)toast('Nuovo sticker: '+stickerName(dayStk(today()))+'! Lo trovi nell\'album.');return}
   if(id=='mEar'){S.earOff=0;save();settings();toast('Audio riattivato.');return}
@@ -1216,8 +1386,8 @@ $('#sheet').addEventListener('click',e=>{
   if(id=='mExport'){exportData();return}
   if(id=='mImport'){$('#impFile').click();return}
   if(id=='mReset'){modal('<h3>Azzerare tutti i progressi?</h3><p>XP, serie e lezioni completate verranno cancellati. Non si può annullare.</p><div class="two"><button class="btn ghost" id="mClose">Annulla</button><button class="btn badb" id="mWipe">Azzera</button></div>');return}
-  if(id=='mWipe'){const keep={goalMin:S.goalMin,accent:S.accent,rate:S.rate,mic:S.mic};S={...fresh(),...keep};save();closeM();renderHome();toast('Progressi azzerati.');return}
-  if(p=='sGoal')S.goalMin=+b.dataset.v;else if(p=='sAcc'){S.accent=b.dataset.v;speak('Hello Valeria, how are you today?',false,true)}else if(p=='sRate'){S.rate=+b.dataset.v;speak('Hello Valeria, how are you today?',false,true)}else if(p=='sAll')S.all=b.dataset.v=='1';else if(p=='sMic'){S.mic=b.dataset.v=='1';S.micOff=0}else return;
+  if(id=='mWipe'){const keep={goalMin:S.goalMin,accent:S.accent,rate:S.rate,mic:S.mic,vgoal:S.vgoal};S={...fresh(),...keep};save();closeM();renderHome();toast('Progressi azzerati.');return}
+  if(p=='sGoal')S.goalMin=+b.dataset.v;else if(p=='sVGoal')S.vgoal=+b.dataset.v;else if(p=='sAcc'){S.accent=b.dataset.v;speak('Hello Valeria, how are you today?',false,true)}else if(p=='sRate'){S.rate=+b.dataset.v;speak('Hello Valeria, how are you today?',false,true)}else if(p=='sAll')S.all=b.dataset.v=='1';else if(p=='sMic'){S.mic=b.dataset.v=='1';S.micOff=0}else return;
   for(const x of b.parentElement.children)x.setAttribute('aria-pressed',x===b);save();
 });
 
@@ -1233,7 +1403,7 @@ imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)
 
 /* ---------- aggiornamenti automatici ---------- */
 // quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
-const APP_VER='v22';let pendingReload=false;
+const APP_VER='v23';let pendingReload=false;
 function checkUpdate(){
   if(!navigator.onLine)return;
   fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
