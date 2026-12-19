@@ -216,6 +216,8 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 .mic svg{width:46px;height:46px}
 .mic.rec{background:var(--bad);box-shadow:0 0 0 0 rgba(211,48,76,.5);animation:pulse 1.2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 18px rgba(211,48,76,0)}}
+.kblink{background:none;border:0;color:var(--vio);font-weight:800;text-decoration:underline;font-size:15px;padding:6px}
+.kbwrap{align-items:stretch}.kbwrap textarea{min-height:90px}
 .heard{margin:0;text-align:center;color:var(--mute);font-weight:700;font-size:16px;min-height:48px}
 .skip{display:block;margin:0 auto;min-height:44px;padding:8px 14px;color:var(--vio2);font-weight:800;font-size:15px}
 .rev.spk{background:var(--soft)}
@@ -735,7 +737,7 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacI
 // iPhone: se una sessione di ascolto viene fermata a metà (stop/abort), le successive restano "sorde"
 // finché non si chiude l'app. Quindi su iPhone non la fermiamo mai: lasciamo che finisca da sola
 // (continuous=false) e prima di ogni ascolto facciamo dire a Micio una sillaba muta, che libera l'audio.
-let recBusy=null;
+let recBusy=null,micDeaf=false;
 const sleep=ms=>new Promise(z=>setTimeout(z,ms));
 function primeAudio(){return new Promise(ok=>{let d=false;const f=()=>{if(!d){d=true;ok()}};
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('.');u.volume=0;u.rate=2;u.lang=S.accent;u.onend=u.onerror=()=>{lastTTS=Date.now();f()};speechSynthesis.speak(u)}catch(e){f()}
@@ -745,7 +747,7 @@ function recognize(onPart){
     if(!SR)return rej('unsupported');
     // ui.rec è un "telecomando": su iPhone fermare = smettere di ascoltare i risultati, non spegnere il microfono
     const ctl={stop:()=>finish(),abort:()=>{gone=true;finish()}};ui.rec=ctl;
-    let latest='',alts=[],err=null,settled=false,gone=false,quiet=null,hard=null,r=null;
+    let latest='',alts=[],err=null,settled=false,gone=false,quiet=null,hard=null,r=null,heardAny=false,ended=false;
     const finish=()=>{if(settled)return;settled=true;clearTimeout(quiet);clearTimeout(hard);if(ui.rec===ctl)ui.rec=null;
       if(!IOS&&r){try{gone?r.abort():r.stop()}catch(e){}}
       const got=latest?[latest,...alts]:[];if(gone)return rej('gone');
@@ -759,7 +761,7 @@ function recognize(onPart){
     try{r=new SR()}catch(e){settled=true;ui.rec=null;return rej('unsupported')}
     r.lang=S.accent;r.interimResults=true;r.maxAlternatives=3;r.continuous=!IOS;
     let endRes;recBusy=new Promise(z=>endRes=z);
-    r.onresult=ev=>{if(settled)return;
+    r.onresult=ev=>{heardAny=true;if(settled)return;
       let txt='',last='',longest='';alts=[];
       for(let i=0;i<ev.results.length;i++){const rs=ev.results[i],tr=(rs[0]&&rs[0].transcript||'').trim();txt+=tr+' ';last=tr||last;if(tr.length>longest.length)longest=tr;if(rs.isFinal)for(let j=1;j<rs.length;j++)alts.push(rs[j].transcript)}
       latest=txt.replace(/\s+/g,' ').trim();
@@ -768,10 +770,12 @@ function recognize(onPart){
       if(!IOS){clearTimeout(quiet);quiet=setTimeout(finish,pr>=.8?1200:pr>=.5?2200:3000)}
     };
     r.onerror=ev=>{err=ev.error||'error'};
-    r.onend=()=>{endRes();recBusy=null;finish()};
+    r.onend=()=>{ended=true;endRes();recBusy=null;finish()};
     try{r.start()}catch(e){endRes();recBusy=null;settled=true;if(ui.rec===ctl)ui.rec=null;return rej('start')}
     // rete di sicurezza: se l'iPhone non risponde più, non restiamo bloccati
     hard=setTimeout(()=>{if(!latest&&!err)err='hang';finish()},IOS?15000:20000);
+    // iPhone "sordo": nessun risultato, nessun errore e nessuna fine dopo 7 s -> passiamo alla tastiera
+    if(IOS)setTimeout(()=>{if(!settled&&!heardAny&&!err&&!ended){err='deaf';micDeaf=true;finish()}},7000);
   })
 }
 
@@ -970,9 +974,9 @@ function renderEx(){
     h+='<h2>Abbina le coppie</h2><div class="match"><div class="col">'+L.map(x=>'<button class="mt" data-s="a" data-k="'+x[1]+'">'+esc(x[0])+'</button>').join('')+'</div><div class="col">'+R.map(x=>'<button class="mt" data-s="b" data-k="'+x[1]+'" data-en="'+esc(x[0])+'">'+esc(x[0])+'</button>').join('')+'</div></div>'}
   else if(e.type=='say'){
     h+='<h2>Leggi ad alta voce</h2>'+prompt(sayBtn(e.say)+'<span class="target" id="tgt" lang="en">'+e.target.split(/\s+/).map(w=>'<span>'+esc(w)+'</span>').join(' ')+'</span><small>'+esc(e.q)+'</small>')+
-      '<div class="micwrap"><button class="mic" id="mic" aria-label="Tocca e parla">'+IC.mic+'</button><p class="heard" id="heard" aria-live="polite">Ascolta Micio, poi tocca il microfono e ripeti.</p></div>'+
+      (micDeaf?kbUI():'<div class="micwrap"><button class="mic" id="mic" aria-label="Tocca e parla">'+IC.mic+'</button><p class="heard" id="heard" aria-live="polite">Ascolta Micio, poi tocca il microfono e ripeti.</p>'+(IOS?'<button class="kblink" id="kbSay">Il microfono non va? Usa il dettato della tastiera</button>':'')+'</div>')+
       '<button class="skip" id="skipSay">Non posso parlare adesso</button>'}
-  $('#lBody').innerHTML=h;anim($('#lBody'),'slidein');
+  $('#lBody').innerHTML=h;anim($('#lBody'),'slidein');if(e.type=='say'&&micDeaf)go.hidden=false;
   if(e.type=='listen'||e.type=='dict'||(e.type=='mcw'&&e.ql=='en')||e.type=='mcs'||e.type=='say')speak(e.say);
   const inp=$('#inp');if(inp){inp.addEventListener('input',()=>{go.disabled=!inp.value.trim()});inp.addEventListener('keydown',ev=>{if(ev.key=='Enter'){ev.preventDefault();if(!go.disabled)go.click()}});if(e.type=='type')setTimeout(()=>{try{inp.focus()}catch(_){}},50)}
 }
@@ -986,6 +990,7 @@ $('#lBody').addEventListener('click',ev=>{
   const s=t.closest('[data-say]');if(s){speak(s.dataset.say,!!s.dataset.slow,true);return}
   if(t.closest('#mic')){doSay(e);return}
   if(t.closest('#skipSay')){skipSay();return}
+  if(t.closest('#kbSay')){toKb();return}
   if(t.closest('#skipEar')){skipEar();return}
   const o=t.closest('.opt');if(o){ui.sel=e.opts[+o.dataset.o];for(const b of document.querySelectorAll('.opt'))b.classList.toggle('sel',b===o);
     if(e.type=='gap')$('#gapw').textContent=ui.sel;if(e.type=='mcw'&&e.ql=='it')speak(ui.sel);$('#go').disabled=false;return}
@@ -1004,6 +1009,7 @@ document.addEventListener('keydown',ev=>{if($('#lesson').hidden||!cur||ev.target
   if(ev.key=='Enter'&&!$('#go').disabled){ev.preventDefault();$('#go').click()}});
 function check(){
   const e=cur.q[cur.i];let ok=false,note='';
+  if(e.type=='say'){kbCheck(e);return}
   if(['mcw','mcs','gap'].includes(e.type))ok=ui.sel===e.ans;
   else if(e.type=='tiles'||e.type=='listen'){const a=norm(ui.built.map(i=>e.bank[i]).join(' '));ok=e.acc.some(x=>norm(x)==a)}
   else{const v=norm($('#inp').value);let best=99,bx='';for(const x of e.acc){const d=lev(norm(x),v);if(d<best){best=d;bx=x}}
@@ -1011,6 +1017,16 @@ function check(){
     if(best==0)ok=true;else if(best<=tol){ok=true;note='Occhio all\'ortografia: '+bx}}
   result(ok,note);
 }
+// dettato della tastiera dell'iPhone: funziona anche quando il riconoscimento di Safari resta sordo
+function kbUI(){return '<div class="micwrap kbwrap"><textarea id="inp" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" lang="en" placeholder="Tocca qui, poi il microfono della tastiera e leggi la frase"></textarea><p class="heard" id="heard" aria-live="polite">Tocca il riquadro, poi il microfono in basso sulla tastiera e leggi la frase. Se escono parole italiane, tieni premuto il globo e scegli la tastiera inglese.</p></div>'}
+function bindInp(){const inp=$('#inp'),go=$('#go');if(!inp)return;inp.addEventListener('input',()=>{go.disabled=!inp.value.trim()});inp.addEventListener('keydown',ev=>{if(ev.key=='Enter'){ev.preventDefault();if(!go.disabled)go.click()}})}
+function toKb(){if(ui.rec){try{ui.rec.abort()}catch(_){}}const w=$('.micwrap');if(!w)return;w.outerHTML=kbUI();const go=$('#go');go.hidden=false;go.disabled=true;bindInp();setTimeout(()=>{try{$('#inp').focus()}catch(_){}},50)}
+function kbCheck(e){const inp=$('#inp'),heard=$('#heard'),v=inp.value.trim();if(!v)return;
+  const r=scoreSay(e,[v]),spans=document.querySelectorAll('#tgt span');
+  if(r.pass){r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className='wok'});result(true,r.score>=1?'Pronuncia perfetta!':'Ho capito: "'+v+'"');return}
+  ui.tries++;r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':'wno'});
+  if(ui.tries>=3){result(false,'');return}
+  heard.textContent='Ho capito: "'+v+'". Le parole in rosso non le ho capite: ascolta e riprova ('+ui.tries+' di 3).';inp.value='';$('#go').disabled=true}
 const MICERR={
   'hang':'Il microfono dell\'iPhone non risponde. Chiudi del tutto l\'app (scorri via dalla lista delle app aperte) e riaprila, poi riprova.',
   'not-allowed':'Il microfono è bloccato. Su iPhone: Impostazioni › App › Safari › Microfono › Consenti. Poi riprova.',
@@ -1029,7 +1045,8 @@ async function doSay(e){
   const onPart=t=>{if(!t)return false;heard.textContent='"'+t+'"';const r=scoreSay(e,[t,...(ui.recAlts||[])]);r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':''});return r.score>=1||(r.pass&&r.okw[r.okw.length-1])?true:r.score};
   // se il primo avvio fallisce subito si riprova una volta da soli
   const tryRec=async()=>{try{return await recognize(onPart)}catch(er){if(['aborted','audio-capture','start','error'].includes(er)){await sleep(700);if(!cur||cur.q[cur.i]!==e||ui.locked)throw 'gone';return await recognize(onPart)}throw er}};
-  try{got=await tryRec()}catch(err){if(err!='gone'&&cur&&cur.q[cur.i]===e){mic.classList.remove('rec');
+  try{got=await tryRec()}catch(err){if(err=='deaf'&&cur&&cur.q[cur.i]===e){toKb();$('#heard').textContent='Il microfono dell\'app si è bloccato (è un difetto di iOS). Tocca il riquadro, poi il microfono della tastiera e leggi la frase. Chiudendo e riaprendo l\'app torna normale.';return}
+    if(err!='gone'&&cur&&cur.q[cur.i]===e){mic.classList.remove('rec');
     if(!navigator.onLine||err=='network'){offlineSay();return}
     heard.textContent=MICERR[err]||('Il microfono non è partito (codice: '+err+'). Tocca di nuovo il microfono, oppure "Non posso parlare adesso".')}return}
   if(!cur||cur.q[cur.i]!==e||ui.locked)return;
@@ -1211,7 +1228,7 @@ imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)
 
 /* ---------- aggiornamenti automatici ---------- */
 // quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
-const APP_VER='v18';let pendingReload=false;
+const APP_VER='v19';let pendingReload=false;
 function checkUpdate(){
   if(!navigator.onLine)return;
   fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
