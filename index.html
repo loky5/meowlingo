@@ -1120,7 +1120,7 @@ function settings(){
   (canHear()?'':'<div><label>Audio</label><p style="margin-bottom:8px">In pausa fino alle '+new Date(S.earOff).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'.</p><button class="btn ghost" id="mEar">Riattiva l\'audio adesso</button></div>')+
   '<div><label>Copia di sicurezza</label><p style="margin-bottom:8px">I progressi stanno solo su questo telefono. Salva una copia ogni tanto, o prima di cambiare telefono.</p>'+
   '<div class="two"><button class="btn ghost" id="mExport">Salva copia</button><button class="btn ghost" id="mImport">Ripristina</button></div></div>'+
-  '<p>Record serie: '+S.best+' giorni · Lezioni fatte: '+S.lessons+' · Sticker: '+Object.keys(S.trophies).length+'</p><button class="btn ghost" id="mYear2">Riepilogo dell\'anno</button>'+
+  '<p>Record serie: '+S.best+' giorni · Lezioni fatte: '+S.lessons+' · Sticker: '+Object.keys(S.trophies).length+' · Versione app: '+APP_VER+'</p><button class="btn ghost" id="mYear2">Riepilogo dell\'anno</button>'+
   '<div class="two"><button class="btn ghost" id="mReset">Azzera progressi</button><button class="btn" id="mClose">Fatto</button></div>');
 }
 $('#gear').addEventListener('click',settings);
