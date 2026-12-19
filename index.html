@@ -705,7 +705,7 @@ const NUM={'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':
 // parole che il riconoscitore confonde perché suonano uguali
 const HOMO={too:'to',two:'to',four:'for',fore:'for',eye:'i',hear:'here',their:'there',theyre:'there',write:'right',no:'know',buy:'by',bye:'by',won:'one',week:'weak',eight:'ate',where:'wear',were:'wear',whether:'weather',sea:'see',meet:'meat',son:'sun',our:'hour',its:'it',an:'a',the:'a',ok:'okay',alright:'all right',mum:'mom',colour:'color',neighbour:'neighbor',neighbourhood:'neighborhood',realise:'realize',realised:'realized',practise:'practice',practised:'practiced',apologise:'apologize',apologised:'apologized',cancelled:'canceled',travelling:'traveling',programme:'program',centre:'center',favourite:'favorite',theatre:'theater'};
 const snorm=s=>norm(String(s).replace(/(\d+)(st|nd|rd|th)\b/gi,'$1').replace(/(\d+)/g,' $1 ')).split(' ').filter(Boolean).map(w=>NUM[w]||w).map(w=>HOMO[w]||w);
-const near=(a,b)=>{if(a==b)return true;const m=Math.min(a.length,b.length);if(m>=4&&lev(a,b)<=1)return true;if(m>=7&&lev(a,b)<=2)return true;return a.replace(/(e?s|ed)$/,'')==b.replace(/(e?s|ed)$/,'')&&m>=3};
+const near=(a,b)=>{if(a==b)return true;const m=Math.min(a.length,b.length);if(m>=4&&lev(a,b)<=1)return true;if(m>=6&&lev(a,b)<=2)return true;return a.replace(/(e?s|ed)$/,'')==b.replace(/(e?s|ed)$/,'')&&m>=3};
 // quante parole del modello compaiono, nell'ordine, in quello che è stato capito
 function lcsMask(t,h){const m=t.length,n=h.length,D=Array.from({length:m+1},()=>new Array(n+1).fill(0));
   for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)D[i][j]=near(t[i-1],h[j-1])?D[i-1][j-1]+1:Math.max(D[i-1][j],D[i][j-1]);
@@ -722,7 +722,7 @@ function scoreSay(e,heard){
     let alt=0;for(const a of e.acc.slice(1)){const at=snorm(a),am=lcsMask(at,hw);alt=Math.max(alt,am.filter(Boolean).length/Math.max(1,at.length))}
     const s=Math.max(sc,alt);if(s>best.score)best={score:s,mask:sc>=alt?mask:mask.map(()=>true),heard:h}}
   const okw=disp.map((d,k)=>{const idx=own.map((o,i)=>o==k?i:-1).filter(i=>i>=0);return !idx.length||idx.every(i=>best.mask&&best.mask[i])});
-  const need=tw.length<=2?1:tw.length<=4?.74:tw.length<=7?.7:.75;
+  const need=tw.length<=4?1:tw.length<=6?.8:.66;
   return {pass:best.score>=need,score:best.score,okw,heard:best.heard}
 }
 // su iPhone Safari spesso non manda il risultato "finale": teniamo anche quelli intermedi
@@ -734,10 +734,11 @@ function recognize(onPart){
     let latest='',alts=[],err=null,done=false,quiet=null;
     const stop=()=>{try{r.stop()}catch(e){}};
     r.onresult=ev=>{
-      let txt='';alts=[];
-      for(let i=0;i<ev.results.length;i++){const rs=ev.results[i];txt+=(rs[0]&&rs[0].transcript||'')+' ';if(rs.isFinal)for(let j=1;j<rs.length;j++)alts.push(rs[j].transcript)}
+      let txt='',last='',longest='';alts=[];
+      for(let i=0;i<ev.results.length;i++){const rs=ev.results[i],tr=(rs[0]&&rs[0].transcript||'').trim();txt+=tr+' ';last=tr||last;if(tr.length>longest.length)longest=tr;if(rs.isFinal)for(let j=1;j<rs.length;j++)alts.push(rs[j].transcript)}
       latest=txt.replace(/\s+/g,' ').trim();
-      if(onPart&&onPart(latest))return stop();
+      for(const x of [last,longest])if(x&&x!=latest&&!alts.includes(x))alts.unshift(x);
+      ui.recAlts=alts;if(onPart&&onPart(latest))return stop();
       clearTimeout(quiet);quiet=setTimeout(stop,1100);
     };
     r.onerror=ev=>{err=ev.error||'error'};
@@ -746,7 +747,7 @@ function recognize(onPart){
     try{speechSynthesis.cancel()}catch(e){}
     // piccola pausa: evita che il microfono senta la fine della voce di Micio
     setTimeout(()=>{try{r.start()}catch(e){done=true;return rej('start')}
-      ui.rec=r;r._t=setTimeout(stop,latest?12000:8000)},250);
+      ui.rec=r;r._t=setTimeout(stop,latest?12000:8000)},120);
     ui.rec=r;
   })
 }
@@ -1001,7 +1002,7 @@ async function doSay(e){
   mic.classList.add('rec');mic.setAttribute('aria-label','Sto ascoltando, tocca per fermare');heard.textContent='Ti ascolto… tocca di nuovo il microfono quando hai finito.';
   let got;
   const spans=document.querySelectorAll('#tgt span');
-  const onPart=t=>{if(!t)return false;heard.textContent='"'+t+'"';const r=scoreSay(e,[t]);r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':''});return r.score>=1||(r.pass&&r.okw[r.okw.length-1])};
+  const onPart=t=>{if(!t)return false;heard.textContent='"'+t+'"';const r=scoreSay(e,[t,...(ui.recAlts||[])]);r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':''});return r.score>=1||(r.pass&&r.okw[r.okw.length-1])};
   // su iPhone il primo avvio a volte fallisce subito dopo la voce di Micio: si riprova una volta da soli
   const tryRec=async()=>{try{return await recognize(onPart)}catch(er){if(['aborted','audio-capture','start','error'].includes(er)){await new Promise(z=>setTimeout(z,700));if(!cur||cur.q[cur.i]!==e||ui.locked)throw 'gone';return await recognize(onPart)}throw er}};
   try{got=await tryRec()}catch(err){if(err!='gone'&&cur&&cur.q[cur.i]===e){mic.classList.remove('rec');
@@ -1183,7 +1184,7 @@ imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)
 
 /* ---------- aggiornamenti automatici ---------- */
 // quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
-const APP_VER='v15';let pendingReload=false;
+const APP_VER='v16';let pendingReload=false;
 function checkUpdate(){
   if(!navigator.onLine)return;
   fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
