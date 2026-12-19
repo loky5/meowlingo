@@ -217,7 +217,7 @@ textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:
 .mic.rec{background:var(--bad);box-shadow:0 0 0 0 rgba(211,48,76,.5);animation:pulse 1.2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 18px rgba(211,48,76,0)}}
 .kblink{background:none;border:0;color:var(--vio);font-weight:800;text-decoration:underline;font-size:15px;padding:6px}
-.kbwrap{align-items:stretch}.kbwrap textarea{min-height:90px}
+.kbwrap{align-items:stretch}.kbin{min-height:90px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:600 18px/1.4 Nunito,sans-serif;padding:12px 14px;outline:none;-webkit-user-select:text;user-select:text}.kbin:focus{border-color:var(--vio)}.kbin:empty:before{content:attr(data-ph);color:var(--mute)}
 .heard{margin:0;text-align:center;color:var(--mute);font-weight:700;font-size:16px;min-height:48px}
 .skip{display:block;margin:0 auto;min-height:44px;padding:8px 14px;color:var(--vio2);font-weight:800;font-size:15px}
 .rev.spk{background:var(--soft)}
@@ -978,7 +978,9 @@ function renderEx(){
       '<button class="skip" id="skipSay">Non posso parlare adesso</button>'}
   $('#lBody').innerHTML=h;anim($('#lBody'),'slidein');if(e.type=='say'&&micDeaf)go.hidden=false;
   if(e.type=='listen'||e.type=='dict'||(e.type=='mcw'&&e.ql=='en')||e.type=='mcs'||e.type=='say')speak(e.say);
-  const inp=$('#inp');if(inp){inp.addEventListener('input',()=>{go.disabled=!inp.value.trim()});inp.addEventListener('keydown',ev=>{if(ev.key=='Enter'){ev.preventDefault();if(!go.disabled)go.click()}});if(e.type=='type')setTimeout(()=>{try{inp.focus()}catch(_){}},50)}
+  const inp=$('#inp');if(inp){kbVal(inp);inp.addEventListener('input',()=>{go.disabled=!inp.value.trim()});inp.addEventListener('keydown',ev=>{if(ev.key=='Enter'){ev.preventDefault();if(!go.disabled)go.click()}});if(e.type=='type')setTimeout(()=>{try{inp.focus()}catch(_){}},50);
+    // pronuncia con la tastiera: apriamo subito la tastiera (su iPhone funziona solo dentro il tocco, quindi senza ritardo)
+    if(e.type=='say'){try{inp.focus()}catch(_){}}}
 }
 function drawTiles(){const e=cur.q[cur.i];
   $('#ans').innerHTML=ui.built.map((i,p)=>'<button class="tile" data-p="'+p+'">'+esc(e.bank[i])+'</button>').join('');
@@ -1018,15 +1020,17 @@ function check(){
   result(ok,note);
 }
 // dettato della tastiera dell'iPhone: funziona anche quando il riconoscimento di Safari resta sordo
-function kbUI(){return '<div class="micwrap kbwrap"><textarea id="inp" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" lang="en" placeholder="Tocca qui, poi il microfono della tastiera e leggi la frase"></textarea><p class="heard" id="heard" aria-live="polite">Tocca il riquadro, poi il microfono in basso sulla tastiera e leggi la frase. Se escono parole italiane, tieni premuto il globo e scegli la tastiera inglese.</p></div>'}
-function bindInp(){const inp=$('#inp'),go=$('#go');if(!inp)return;inp.addEventListener('input',()=>{go.disabled=!inp.value.trim()});inp.addEventListener('keydown',ev=>{if(ev.key=='Enter'){ev.preventDefault();if(!go.disabled)go.click()}})}
-function toKb(){if(ui.rec){try{ui.rec.abort()}catch(_){}}const w=$('.micwrap');if(!w)return;w.outerHTML=kbUI();const go=$('#go');go.hidden=false;go.disabled=true;bindInp();setTimeout(()=>{try{$('#inp').focus()}catch(_){}},50)}
+function kbUI(){return '<div class="micwrap kbwrap"><div id="inp" class="kbin" contenteditable="true" role="textbox" aria-label="La frase detta" autocorrect="off" autocapitalize="sentences" spellcheck="false" lang="en" data-ph="Tocca il 🎤 della tastiera e leggi la frase"></div><p class="heard" id="heard" aria-live="polite">Tocca il 🎤 in basso sulla tastiera e leggi la frase (se la tastiera non si apre, tocca il riquadro). Se escono parole italiane, tieni premuto il globo e scegli la tastiera inglese.</p></div>'}
+// un riquadro "contenteditable" invece di un campo di testo: così l'iPhone non propone indirizzi o contatti sopra la tastiera
+function kbVal(inp){if(inp&&inp.isContentEditable&&!('value' in inp))Object.defineProperty(inp,'value',{get(){return inp.textContent},set(v){inp.textContent=v}})}
+function bindInp(){const inp=$('#inp'),go=$('#go');if(!inp)return;kbVal(inp);inp.addEventListener('input',()=>{go.disabled=!inp.value.trim()});inp.addEventListener('keydown',ev=>{if(ev.key=='Enter'){ev.preventDefault();if(!go.disabled)go.click()}})}
+function toKb(){if(ui.rec){try{ui.rec.abort()}catch(_){}}const w=$('.micwrap');if(!w)return;w.outerHTML=kbUI();const go=$('#go');go.hidden=false;go.disabled=true;bindInp();try{$('#inp').focus()}catch(_){}}
 function kbCheck(e){const inp=$('#inp'),heard=$('#heard'),v=inp.value.trim();if(!v)return;
   const r=scoreSay(e,[v]),spans=document.querySelectorAll('#tgt span');
   if(r.pass){r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className='wok'});result(true,r.score>=1?'Pronuncia perfetta!':'Ho capito: "'+v+'"');return}
   ui.tries++;r.okw.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?'wok':'wno'});
   if(ui.tries>=3){result(false,'');return}
-  heard.textContent='Ho capito: "'+v+'". Le parole in rosso non le ho capite: ascolta e riprova ('+ui.tries+' di 3).';inp.value='';$('#go').disabled=true}
+  heard.textContent='Ho capito: "'+v+'". Le parole in rosso non le ho capite: ascolta e riprova ('+ui.tries+' di 3).';inp.value='';$('#go').disabled=true;try{inp.focus()}catch(_){}}
 const MICERR={
   'hang':'Il microfono dell\'iPhone non risponde. Chiudi del tutto l\'app (scorri via dalla lista delle app aperte) e riaprila, poi riprova.',
   'not-allowed':'Il microfono è bloccato. Su iPhone: Impostazioni › App › Safari › Microfono › Consenti. Poi riprova.',
@@ -1228,7 +1232,7 @@ imp.addEventListener('change',async()=>{const f=imp.files[0];imp.value='';if(!f)
 
 /* ---------- aggiornamenti automatici ---------- */
 // quando esce una versione nuova su GitHub, l'app si ricarica da sola (mai durante una lezione)
-const APP_VER='v19';let pendingReload=false;
+const APP_VER='v21';let pendingReload=false;
 function checkUpdate(){
   if(!navigator.onLine)return;
   fetch('index.html?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
